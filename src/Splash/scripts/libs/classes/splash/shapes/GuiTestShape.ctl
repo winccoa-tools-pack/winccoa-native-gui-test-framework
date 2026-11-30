@@ -80,6 +80,9 @@ class GuiTestShape
         currentValue = jsonDecode(jsonEncode(currentValue, /*compactMode*/ false));
       }
 
+      if (this.isGeometryWithinTolerance(attribute, currentValue, referencetValue))
+        continue;
+
       if (currentValue != referencetValue)
       {
         // DebugTN(currentValue, referencetValue, currentValue != referencetValue);
@@ -168,6 +171,28 @@ class GuiTestShape
 //@private members
 //-----------------------------------------------------------------------------
   bool firstTimeCheck = true;
+
+  /// Largest accepted pixel difference of size and position attributes.
+  const int GEOMETRY_TOLERANCE = 2;
+
+  //------------------------------------------------------------------------------
+  // Font metrics change the width of auto-sized labels between platforms.
+  private bool isGeometryWithinTolerance(const string &attribute,
+                                         const anytype &current,
+                                         const anytype &reference)
+  {
+    if (!attribute.startsWith("size.") && !attribute.startsWith("position."))
+      return FALSE;
+
+    const int currentType = getType(current);
+    const int referenceType = getType(reference);
+
+    if ((currentType != INT_VAR && currentType != FLOAT_VAR) ||
+        (referenceType != INT_VAR && referenceType != FLOAT_VAR))
+      return FALSE;
+
+    return fabs((float)current - (float)reference) <= GEOMETRY_TOLERANCE;
+  }
 
   //------------------------------------------------------------------------------
   private bool isNull(const anytype &value)
