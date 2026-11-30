@@ -79,11 +79,18 @@ class OaGuiTest : OaTest
       this.tcData.setMaxCountOfPrintedCharacters(0);
 
     string tcRelDir;
-    int idx = strpos(rootTestFileName, SCRIPTS_REL_PATH + "splash/");
+    string marker = SCRIPTS_REL_PATH + "splash/";
+    int idx = strpos(rootTestFileName, marker);
+
+    if (idx < 0)
+    {
+      marker = "tests/splash/";
+      idx = strpos(rootTestFileName, marker);
+    }
 
     if (idx > 0)
     {
-      tcRelDir = substr(rootTestFileName, idx + strlen(SCRIPTS_REL_PATH + "splash/"));
+      tcRelDir = substr(rootTestFileName, idx + strlen(marker));
     }
     else
     {
@@ -95,6 +102,8 @@ class OaGuiTest : OaTest
 
     capture = OaGuiTestScreenCapture(tcRelDir);
     capture.clearCaptures();
+    failureCount = 0;
+    currentVpId = "";
 
 
     return OaTest::beforeTc(testCaseId);
@@ -136,6 +145,149 @@ class OaGuiTest : OaTest
   }
 
   /**
+    @brief Stores a screenshot of the current panel and a JSON file with context.
+    @details The files are written to the capture directory of the test case, for
+    example failure-001.png and failure-001.json. The JSON contains the test case
+    ID, the reporting function, the note, the script, the time, the panel, the
+    language and the WinCC OA version, plus the entries of extra. Problems while
+    capturing never change the test result.
+    @param kind Name of the assertion function or "assertAttributes".
+    @param note Assertion note.
+    @param extra Additional entries, for example the VP ID and the mismatches.
+    @param name File name without extension; empty selects failure-NNN.
+    @AIgeneratedHelpContent
+  */
+  protected void captureFailure(const string &kind, const string &note,
+                                const mapping &extra,
+                                const string name = "")
+  {
+    try
+    {
+      failureCount++;
+      string fileName = name;
+
+      if (fileName.isEmpty())
+        sprintf(fileName, "failure-%03d", failureCount);
+
+      mapping meta = extra;
+      meta["testCaseId"] = getCurrentTestCaseId();
+      meta["kind"] = kind;
+      meta["note"] = note;
+      meta["script"] = rootTestFileName.startsWith("Script: ") ? substr(rootTestFileName, 8) : rootTestFileName;
+      meta["time"] = formatTime("%Y.%m.%d %H:%M:%S", getCurrentTime());
+      meta["language"] = getLocale(getActiveLang());
+      meta["winccoaVersion"] = VERSION_NUMERIC;
+
+      capture.currentPanel = player.getCurrentPanel();
+      meta["panel"] = capture.currentPanel.moduleName() + "." + capture.currentPanel.name();
+
+      capture.takeScreenWithMetadata(fileName, meta);
+      capture.printLastLocation();
+    }
+    catch
+    {
+      // diagnostics must not change the test result
+    }
+  }
+
+  /**
+    @brief Returns a value as text for the failure metadata.
+    @param value Any value.
+    @return JSON text of the value, or an empty string if it cannot be encoded.
+  */
+  protected string valueToText(const anytype &value)
+  {
+    try
+    {
+      return jsonEncode(value, true);
+    }
+    catch
+    {
+      return "";
+    }
+  }
+
+  /** @copydoc OaTestBase::assertEqual() Also stores a screenshot on failure. */
+  protected int assertEqual(const anytype &value, const anytype &refValue, const string note = "")
+  {
+    const int rc = OaTest::assertEqual(value, refValue, note);
+
+    if (rc != 0)
+      captureFailure("assertEqual", note, makeMapping("current", valueToText(value), "expected", valueToText(refValue)));
+
+    return rc;
+  }
+
+  /** @copydoc OaTestBase::assertNotEqual() Also stores a screenshot on failure. */
+  protected int assertNotEqual(const anytype &value, const anytype &refValue, const string note = "")
+  {
+    const int rc = OaTest::assertNotEqual(value, refValue, note);
+
+    if (rc != 0)
+      captureFailure("assertNotEqual", note, makeMapping("current", valueToText(value), "unexpected", valueToText(refValue)));
+
+    return rc;
+  }
+
+  /** @copydoc OaTestBase::assertTrue() Also stores a screenshot on failure. */
+  protected int assertTrue(const anytype &condition, const string note = "")
+  {
+    const int rc = OaTest::assertTrue(condition, note);
+
+    if (rc != 0)
+      captureFailure("assertTrue", note, makeMapping("current", valueToText(condition)));
+
+    return rc;
+  }
+
+  /** @copydoc OaTestBase::assertFalse() Also stores a screenshot on failure. */
+  protected int assertFalse(const anytype &condition, const string note = "")
+  {
+    const int rc = OaTest::assertFalse(condition, note);
+
+    if (rc != 0)
+      captureFailure("assertFalse", note, makeMapping("current", valueToText(condition)));
+
+    return rc;
+  }
+
+  /** @copydoc OaTestBase::assertGreater() Also stores a screenshot on failure. */
+  protected int assertGreater(const anytype &value, const anytype &lowerBound, const string note = "")
+  {
+    const int rc = OaTest::assertGreater(value, lowerBound, note);
+
+    if (rc != 0)
+      captureFailure("assertGreater", note, makeMapping("current", valueToText(value), "lowerBound", valueToText(lowerBound)));
+
+    return rc;
+  }
+
+  /** @copydoc OaTestBase::assertLess() Also stores a screenshot on failure. */
+  protected int assertLess(const anytype &value, const anytype &upperBound, const string note = "")
+  {
+    const int rc = OaTest::assertLess(value, upperBound, note);
+
+    if (rc != 0)
+      captureFailure("assertLess", note, makeMapping("current", valueToText(value), "upperBound", valueToText(upperBound)));
+
+    return rc;
+  }
+
+  /** @copydoc OaTestBase::fail() Also stores a screenshot. */
+  protected int fail(const string &reason, const string note = "")
+  {
+    captureFailure("fail", note, makeMapping("reason", reason));
+    return OaTest::fail(reason, note);
+  }
+
+  /** @copydoc OaTestBase::abort() Also stores a screenshot. */
+  protected int abort(const string &reason, const string note = "")
+  {
+    captureFailure("abort", note, makeMapping("reason", reason));
+    return OaTest::abort(reason, note);
+  }
+
+  /**
     @brief Sets a VP prefix used for reference lookup.
     @param vpPrefix Prefix prepended to VP identifiers.
   */
@@ -151,6 +303,7 @@ class OaGuiTest : OaTest
   */
   protected int assertVP(const string &vpId, const vector<shape> &shapes, const string note = "", float timeout = 2.0)
   {
+    currentVpId = vpId;
     SplashVp vp = SplashVp(vpPrefix + vpId, shapes);
 
     if (vp.init())
@@ -175,9 +328,13 @@ class OaGuiTest : OaTest
       const string shapeName = vpShapes.keyAt(i);
 
       if (assertAttributes(shapeName, vpShapes.value(shapeName), note, timeout))
+      {
+        currentVpId = "";
         return -1;
+      }
     }
 
+    currentVpId = "";
     return 0;
   }
 
@@ -193,6 +350,7 @@ class OaGuiTest : OaTest
   protected int assertPanelVP(const string &vpId, const shape &panel,
                               const string note = "", float timeout = 2.0)
   {
+    currentVpId = vpId;
     this.info(tr("Verifying panel VP $1").subst(vpId));
     SplashVpPanel panelVp = SplashVpPanel(vpPrefix + vpId, panel);
 
@@ -219,9 +377,13 @@ class OaGuiTest : OaTest
       this.info(tr("Verifying shape $1 against expected attributes").subst(shapeName));
 
       if (assertAttributes(shapeName, expectedAttributes, note, timeout))
+      {
+        currentVpId = "";
         return -1;
+      }
     }
 
+    currentVpId = "";
     return 0;
   }
 
@@ -296,8 +458,9 @@ class OaGuiTest : OaTest
     }
     else
     {
-      capture.takeScreen("latest-failed");
-      capture.printLastLocation();
+      captureFailure("assertAttributes", note,
+                     makeMapping("vp", currentVpId, "shape", shapeName,
+                                 "mismatches", fails), "latest-failed");
       testShape.showAttention("FAIL");
 
       this.tcData.setCurrentValue(jsonEncode(testShape.getCurrentAttributes(), /*compactMode*/ false));
@@ -354,6 +517,10 @@ class OaGuiTest : OaTest
   protected string rootTestFileName;
   /** Prefix used for VP identifiers. */
   protected string vpPrefix;
+  /** Number of failure captures taken for the current test case. */
+  protected int failureCount;
+  /** Identifier of the VP that is currently verified, empty otherwise. */
+  protected string currentVpId;
 
   //------------------------------------------------------------------------------
   /**
