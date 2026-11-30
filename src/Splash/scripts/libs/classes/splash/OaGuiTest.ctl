@@ -121,6 +121,21 @@ class OaGuiTest : OaTest
 
 
   /**
+    @brief Reports each test case with its class name, e.g. "MyTest::play".
+    @details Every script derives its own class, so the reported ID stays
+    unique when many scripts are merged into one report. A WinCC OA build
+    without OaTestBase::getReportedTestCaseId() ignores this function and
+    reports the plain method name.
+    @param testCaseId Name of the test function.
+    @return Reported test case ID.
+    @AIgeneratedHelpContent
+  */
+  protected string getReportedTestCaseId(const string &testCaseId)
+  {
+    return classInfo(this).name + "::" + testCaseId;
+  }
+
+  /**
     @brief Sets a VP prefix used for reference lookup.
     @param vpPrefix Prefix prepended to VP identifiers.
   */

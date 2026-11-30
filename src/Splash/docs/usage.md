@@ -44,6 +44,21 @@ WCCOAui.exe -p "vision/dpe_monitor.pnl" -log "+stderr" -proj "<test-project>" -s
 The VP baseline is committed with Splash and is resolved from the configured
 subproject; the showcase does not create or modify test-project data.
 
+## Test case names
+
+Each script reports its test method as a testcase. With the generic `play()`
+name, all scripts of a test project would report the same testcase name.
+
+`OaGuiTest` therefore reports `ClassName::method` (for example
+`DpeMonitor050::play`). This needs `OaTestBase::getReportedTestCaseId()` from
+WinCC OA, which is part of the WinCC OA release 3.22. No released WinCC OA
+version contains it yet; only internal builds do. Without it Splash still
+works, but the reported name stays the plain method name. Until then, give each
+case a unique method name such as `play_testCase010()`.
+
+The reported ID is also the value of `getCurrentTestCaseId()`. Do not use it
+unchanged in file names, because `::` is not allowed there.
+
 ## Test guide panel
 
 `panels/vision/tc_quide.pnl` is a reusable guide panel for interactive GUI test
