@@ -18,6 +18,27 @@ class GuiTestShape
 
   //---------------------------------------------------------------------------
   /**
+    @brief Sets the accepted pixel difference of size and position attributes.
+    @param pixels Largest accepted difference; 0 requires exact geometry.
+    @details The setting applies to all shapes until it is changed again.
+  */
+  public static void setGeometryTolerance(int pixels)
+  {
+    geometryTolerance = pixels < 0 ? 0 : pixels;
+  }
+
+  //---------------------------------------------------------------------------
+  /**
+    @brief Returns the accepted pixel difference of size and position attributes.
+    @return Tolerance in pixels; 2 unless changed by setGeometryTolerance().
+  */
+  public static int getGeometryTolerance()
+  {
+    return geometryTolerance;
+  }
+
+  //---------------------------------------------------------------------------
+  /**
     @brief Checks whether current shape attributes match reference attributes.
     @param referenceAttributes Expected shape attributes.
     @param fails Collected mismatch messages.
@@ -173,7 +194,7 @@ class GuiTestShape
   bool firstTimeCheck = true;
 
   /// Largest accepted pixel difference of size and position attributes.
-  const int GEOMETRY_TOLERANCE = 2;
+  private static int geometryTolerance = 2;
 
   //------------------------------------------------------------------------------
   // Font metrics change the width of auto-sized labels between platforms.
@@ -191,7 +212,7 @@ class GuiTestShape
         (referenceType != INT_VAR && referenceType != FLOAT_VAR))
       return FALSE;
 
-    return fabs((float)current - (float)reference) <= GEOMETRY_TOLERANCE;
+    return fabs((float)current - (float)reference) <= geometryTolerance;
   }
 
   //------------------------------------------------------------------------------
