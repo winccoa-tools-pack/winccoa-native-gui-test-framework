@@ -3,12 +3,15 @@
   SPDX-License-Identifier: MIT
 */
 
-#uses "classes/splash/shapes/GuiTestShape"
+#uses "classes/splash/shapes/GuiTestSpinButtonBase"
 
 //-----------------------------------------------------------------------------
-/** Spin Button shape
+/** Spin Button shape - customization point for projects.
+  @details Add or override members of GuiTestSpinButtonBase here.
+  A project can shadow this file with its own copy to
+  change the compared attributes.
 */
-class GuiTestSpinButton : GuiTestShape
+class GuiTestSpinButton : GuiTestSpinButtonBase
 {
 //-----------------------------------------------------------------------------
 //@public members
@@ -18,36 +21,15 @@ class GuiTestSpinButton : GuiTestShape
     @brief Creates a wrapper for one panel shape instance.
     @param testShape Shape object to inspect and validate.
   */
-  public GuiTestSpinButton(const shape/*<"???">*/ &testShape)
+  public GuiTestSpinButton(const shape &testShape) : GuiTestSpinButtonBase(testShape)
   {
-    this.testShape = testShape;
   }
 
-  //---------------------------------------------------------------------------
-  /** Returns current values of usefull attributes.
-    @return Mapping with current shape attributes.
-    @note key must be string and values string|number|bools
-  */
-  public mapping getCurrentAttributes()
-  {
+//-----------------------------------------------------------------------------
+//@protected members
+//-----------------------------------------------------------------------------
 
-    anytype visible, enabled;
-    anytype x, y, w, h;
-
-    getValue(this.testShape,
-             "visible", visible,
-             "enabled", enabled,
-             "position", x, y,
-             "size", w, h);
-
-    return makeMapping(
-             "visible", visible,
-             "enabled", enabled,
-             "position.x", x,
-             "position.y", y,
-             "size.w", w,
-             "size.h", h
-           );
-  }
-
+//-----------------------------------------------------------------------------
+//@private members
+//-----------------------------------------------------------------------------
 };

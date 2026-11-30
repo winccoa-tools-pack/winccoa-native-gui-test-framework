@@ -3,12 +3,15 @@
   SPDX-License-Identifier: MIT
 */
 
-#uses "classes/splash/shapes/GuiTestShape"
+#uses "classes/splash/shapes/GuiTestComboBoxBase"
 
 //-----------------------------------------------------------------------------
-/** ComboBox shape
+/** ComboBox shape - customization point for projects.
+  @details Add or override members of GuiTestComboBoxBase here.
+  A project can shadow this file with its own copy to
+  change the compared attributes.
 */
-class GuiTestComboBox : GuiTestShape
+class GuiTestComboBox : GuiTestComboBoxBase
 {
 //-----------------------------------------------------------------------------
 //@public members
@@ -18,49 +21,15 @@ class GuiTestComboBox : GuiTestShape
     @brief Creates a wrapper for one panel shape instance.
     @param testShape Shape object to inspect and validate.
   */
-  public GuiTestComboBox(const shape/*<"???">*/ &testShape)
+  public GuiTestComboBox(const shape &testShape) : GuiTestComboBoxBase(testShape)
   {
-    this.testShape = testShape;
   }
 
-  //---------------------------------------------------------------------------
-  /** Returns current values of usefull attributes.
-    @return Mapping with current shape attributes.
-    @note key must be string and values string|number|bools
-  */
-  public mapping getCurrentAttributes()
-  {
+//-----------------------------------------------------------------------------
+//@protected members
+//-----------------------------------------------------------------------------
 
-    anytype visible, enabled, updatesEnabled, editable;
-    anytype x, y, w, h, itemCount, selectedPos;
-    anytype selectedText, text;
-
-    getValue(this.testShape,
-             "visible", visible,
-             "enabled", enabled,
-             "position", x, y,
-             "size", w, h,
-             "updatesEnabled", updatesEnabled,
-             "itemCount", itemCount,
-             "selectedPos", selectedPos,
-             "editable", editable,
-             "selectedText", selectedText,
-             "text", text);
-
-    return makeMapping(
-             "visible", visible,
-             "enabled", enabled,
-             "position.x", x,
-             "position.y", y,
-             "size.w", w,
-             "size.h", h,
-             "updatesEnabled", updatesEnabled,
-             "itemCount", itemCount,
-             "selectedPos", selectedPos,
-             "editable", editable,
-             "selectedText", selectedText,
-             "text", text
-           );
-  }
-
+//-----------------------------------------------------------------------------
+//@private members
+//-----------------------------------------------------------------------------
 };

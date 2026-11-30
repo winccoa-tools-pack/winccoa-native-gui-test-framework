@@ -3,47 +3,33 @@
   SPDX-License-Identifier: MIT
 */
 
-#uses "classes/splash/shapes/GuiTestShape"
+#uses "classes/splash/shapes/GuiTestTextEditBase"
 
 //-----------------------------------------------------------------------------
-/** Text Edit shape
+/** Text Edit shape - customization point for projects.
+  @details Add or override members of GuiTestTextEditBase here.
+  A project can shadow this file with its own copy to
+  change the compared attributes.
 */
-class GuiTestTextEdit : GuiTestShape
+class GuiTestTextEdit : GuiTestTextEditBase
 {
-  public GuiTestTextEdit(const shape/*<"TEXT_EDIT">*/ &testShape)
+//-----------------------------------------------------------------------------
+//@public members
+//-----------------------------------------------------------------------------
+  //---------------------------------------------------------------------------
+  /**
+    @brief Creates a wrapper for one panel shape instance.
+    @param testShape Shape object to inspect and validate.
+  */
+  public GuiTestTextEdit(const shape &testShape) : GuiTestTextEditBase(testShape)
   {
-    this.testShape = testShape;
   }
 
-  public mapping getCurrentAttributes()
-  {
+//-----------------------------------------------------------------------------
+//@protected members
+//-----------------------------------------------------------------------------
 
-    anytype visible, enabled;
-    anytype x, y, w, h;
-    anytype text;
-
-
-    getValue(this.testShape,
-             "visible", visible,
-             "enabled", enabled,
-             "position", x, y,
-             "size", w, h,
-
-//TODO TBD all other attributes
-             "text", text
-            )
-    ;
-
-    return makeMapping(
-             "visible", visible,
-             "enabled", enabled,
-             "position.x", x,
-             "position.y", y,
-             "size.w", w,
-             "size.h", h,
-
-             "text", text
-           );
-  }
-
+//-----------------------------------------------------------------------------
+//@private members
+//-----------------------------------------------------------------------------
 };

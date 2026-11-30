@@ -3,57 +3,33 @@
   SPDX-License-Identifier: MIT
 */
 
-#uses "classes/splash/shapes/GuiTestShape"
+#uses "classes/splash/shapes/GuiTestTextFieldBase"
 
 //-----------------------------------------------------------------------------
-/** Text Filed shape
+/** Text Field shape - customization point for projects.
+  @details Add or override members of GuiTestTextFieldBase here.
+  A project can shadow this file with its own copy to
+  change the compared attributes.
 */
-class GuiTestTextField : GuiTestShape
+class GuiTestTextField : GuiTestTextFieldBase
 {
-  public GuiTestTextField(const shape/*<"TEXT_FIELD">*/ &testShape)
+//-----------------------------------------------------------------------------
+//@public members
+//-----------------------------------------------------------------------------
+  //---------------------------------------------------------------------------
+  /**
+    @brief Creates a wrapper for one panel shape instance.
+    @param testShape Shape object to inspect and validate.
+  */
+  public GuiTestTextField(const shape &testShape) : GuiTestTextFieldBase(testShape)
   {
-    this.testShape = testShape;
   }
 
-  public mapping getCurrentAttributes()
-  {
+//-----------------------------------------------------------------------------
+//@protected members
+//-----------------------------------------------------------------------------
 
-    anytype visible, enabled;
-    anytype x, y, w, h;
-
-    anytype max, min, text;
-    anytype borderStyle, format;
-    anytype updatesEnabled, editable;
-
-    getValue(this.testShape,
-             "visible", visible,
-             "enabled", enabled,
-             "position", x, y,
-             "size", w, h,
-
-             "max", max,
-             "min", min,
-             "text", text,
-             "updatesEnabled", updatesEnabled,
-             "borderStyle", borderStyle,
-             "editable", editable,
-             "format", format);
-
-    return makeMapping(
-             "visible", visible,
-             "enabled", enabled,
-             "position.x", x,
-             "position.y", y,
-             "size.w", w,
-             "size.h", h,
-
-             "max", max,
-             "min", min,
-             "text", text,
-             "updatesEnabled", updatesEnabled,
-             "borderStyle", borderStyle,
-             "editable", editable,
-             "format", format
-           );
-  }
+//-----------------------------------------------------------------------------
+//@private members
+//-----------------------------------------------------------------------------
 };

@@ -3,12 +3,15 @@
   SPDX-License-Identifier: MIT
 */
 
-#uses "classes/splash/shapes/GuiTestShape"
+#uses "classes/splash/shapes/GuiTestPipeBase"
 
 //-----------------------------------------------------------------------------
-/** Pipe shape
+/** Pipe shape - customization point for projects.
+  @details Add or override members of GuiTestPipeBase here.
+  A project can shadow this file with its own copy to
+  change the compared attributes.
 */
-class GuiTestPipe : GuiTestShape
+class GuiTestPipe : GuiTestPipeBase
 {
 //-----------------------------------------------------------------------------
 //@public members
@@ -18,36 +21,15 @@ class GuiTestPipe : GuiTestShape
     @brief Creates a wrapper for one panel shape instance.
     @param testShape Shape object to inspect and validate.
   */
-  public GuiTestPipe(const shape/*<"???">*/ &testShape)
+  public GuiTestPipe(const shape &testShape) : GuiTestPipeBase(testShape)
   {
-    this.testShape = testShape;
   }
 
-  //---------------------------------------------------------------------------
-  /** Returns current values of usefull attributes.
-    @return Mapping with current shape attributes.
-    @note key must be string and values string|number|bools
-  */
-  public mapping getCurrentAttributes()
-  {
+//-----------------------------------------------------------------------------
+//@protected members
+//-----------------------------------------------------------------------------
 
-    anytype visible, enabled;
-    anytype x, y, w, h;
-
-    getValue(this.testShape,
-             "visible", visible,
-             "enabled", enabled,
-             "position", x, y,
-             "size", w, h);
-
-    return makeMapping(
-             "visible", visible,
-             "enabled", enabled,
-             "position.x", x,
-             "position.y", y,
-             "size.w", w,
-             "size.h", h
-           );
-  }
-
+//-----------------------------------------------------------------------------
+//@private members
+//-----------------------------------------------------------------------------
 };
