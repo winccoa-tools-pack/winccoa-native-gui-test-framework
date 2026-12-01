@@ -6,10 +6,12 @@
 #uses "classes/splash/shapes/GuiTestRectangleBase"
 
 //-----------------------------------------------------------------------------
-/** Rectangle shape - customization point for projects.
+/**
+  @brief Rectangle shape - customization point for projects.
   @details Add or override members of GuiTestRectangleBase here.
   A project can shadow this file with its own copy to
   change the compared attributes.
+  @AIgeneratedHelpContent
 */
 class GuiTestRectangle : GuiTestRectangleBase
 {
@@ -20,8 +22,10 @@ class GuiTestRectangle : GuiTestRectangleBase
   /**
     @brief Creates a wrapper for one panel shape instance.
     @param testShape Shape object to inspect and validate.
+    @AIgeneratedHelpContent
   */
-  public GuiTestRectangle(const shape &testShape) : GuiTestRectangleBase(testShape)
+  public GuiTestRectangle(const shape &testShape) :
+    GuiTestRectangleBase(testShape)
   {
   }
 

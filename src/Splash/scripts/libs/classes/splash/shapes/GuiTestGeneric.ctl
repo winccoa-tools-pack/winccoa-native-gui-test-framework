@@ -6,10 +6,12 @@
 #uses "classes/splash/shapes/GuiTestGenericBase"
 
 //-----------------------------------------------------------------------------
-/** Generic shape - customization point for projects.
+/**
+  @brief Generic shape - customization point for projects.
   @details Add or override members of GuiTestGenericBase here.
   A project can shadow this file with its own copy to
   change the compared attributes.
+  @AIgeneratedHelpContent
 */
 class GuiTestGeneric : GuiTestGenericBase
 {
@@ -20,8 +22,10 @@ class GuiTestGeneric : GuiTestGenericBase
   /**
     @brief Creates a wrapper for one panel shape instance.
     @param testShape Shape object to inspect and validate.
+    @AIgeneratedHelpContent
   */
-  public GuiTestGeneric(const shape &testShape) : GuiTestGenericBase(testShape)
+  public GuiTestGeneric(const shape &testShape) :
+    GuiTestGenericBase(testShape)
   {
   }
 

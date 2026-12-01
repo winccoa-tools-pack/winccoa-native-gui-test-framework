@@ -6,10 +6,12 @@
 #uses "classes/splash/shapes/GuiTestLineBase"
 
 //-----------------------------------------------------------------------------
-/** Line shape - customization point for projects.
+/**
+  @brief Line shape - customization point for projects.
   @details Add or override members of GuiTestLineBase here.
   A project can shadow this file with its own copy to
   change the compared attributes.
+  @AIgeneratedHelpContent
 */
 class GuiTestLine : GuiTestLineBase
 {
@@ -20,8 +22,10 @@ class GuiTestLine : GuiTestLineBase
   /**
     @brief Creates a wrapper for one panel shape instance.
     @param testShape Shape object to inspect and validate.
+    @AIgeneratedHelpContent
   */
-  public GuiTestLine(const shape &testShape) : GuiTestLineBase(testShape)
+  public GuiTestLine(const shape &testShape) :
+    GuiTestLineBase(testShape)
   {
   }
 

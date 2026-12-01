@@ -6,10 +6,12 @@
 #uses "classes/splash/shapes/GuiTestEllipseBase"
 
 //-----------------------------------------------------------------------------
-/** Ellipse shape - customization point for projects.
+/**
+  @brief Ellipse shape - customization point for projects.
   @details Add or override members of GuiTestEllipseBase here.
   A project can shadow this file with its own copy to
   change the compared attributes.
+  @AIgeneratedHelpContent
 */
 class GuiTestEllipse : GuiTestEllipseBase
 {
@@ -20,8 +22,10 @@ class GuiTestEllipse : GuiTestEllipseBase
   /**
     @brief Creates a wrapper for one panel shape instance.
     @param testShape Shape object to inspect and validate.
+    @AIgeneratedHelpContent
   */
-  public GuiTestEllipse(const shape &testShape) : GuiTestEllipseBase(testShape)
+  public GuiTestEllipse(const shape &testShape) :
+    GuiTestEllipseBase(testShape)
   {
   }
 

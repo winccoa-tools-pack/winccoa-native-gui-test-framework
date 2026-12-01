@@ -6,10 +6,12 @@
 #uses "classes/splash/shapes/GuiTestArcBase"
 
 //-----------------------------------------------------------------------------
-/** Arc shape - customization point for projects.
+/**
+  @brief Arc shape - customization point for projects.
   @details Add or override members of GuiTestArcBase here.
   A project can shadow this file with its own copy to
   change the compared attributes.
+  @AIgeneratedHelpContent
 */
 class GuiTestArc : GuiTestArcBase
 {
@@ -20,8 +22,10 @@ class GuiTestArc : GuiTestArcBase
   /**
     @brief Creates a wrapper for one panel shape instance.
     @param testShape Shape object to inspect and validate.
+    @AIgeneratedHelpContent
   */
-  public GuiTestArc(const shape &testShape) : GuiTestArcBase(testShape)
+  public GuiTestArc(const shape &testShape) :
+    GuiTestArcBase(testShape)
   {
   }
 

@@ -6,10 +6,12 @@
 #uses "classes/splash/shapes/GuiTestEmbeddedModuleBase"
 
 //-----------------------------------------------------------------------------
-/** Embedded Module shape - customization point for projects.
+/**
+  @brief Embedded Module shape - customization point for projects.
   @details Add or override members of GuiTestEmbeddedModuleBase here.
   A project can shadow this file with its own copy to
   change the compared attributes.
+  @AIgeneratedHelpContent
 */
 class GuiTestEmbeddedModule : GuiTestEmbeddedModuleBase
 {
@@ -20,8 +22,10 @@ class GuiTestEmbeddedModule : GuiTestEmbeddedModuleBase
   /**
     @brief Creates a wrapper for one panel shape instance.
     @param testShape Shape object to inspect and validate.
+    @AIgeneratedHelpContent
   */
-  public GuiTestEmbeddedModule(const shape &testShape) : GuiTestEmbeddedModuleBase(testShape)
+  public GuiTestEmbeddedModule(const shape &testShape) :
+    GuiTestEmbeddedModuleBase(testShape)
   {
   }
 

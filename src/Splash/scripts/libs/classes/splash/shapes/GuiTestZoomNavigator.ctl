@@ -6,10 +6,12 @@
 #uses "classes/splash/shapes/GuiTestZoomNavigatorBase"
 
 //-----------------------------------------------------------------------------
-/** Zoom Navigator shape - customization point for projects.
+/**
+  @brief Zoom Navigator shape - customization point for projects.
   @details Add or override members of GuiTestZoomNavigatorBase here.
   A project can shadow this file with its own copy to
   change the compared attributes.
+  @AIgeneratedHelpContent
 */
 class GuiTestZoomNavigator : GuiTestZoomNavigatorBase
 {
@@ -20,8 +22,10 @@ class GuiTestZoomNavigator : GuiTestZoomNavigatorBase
   /**
     @brief Creates a wrapper for one panel shape instance.
     @param testShape Shape object to inspect and validate.
+    @AIgeneratedHelpContent
   */
-  public GuiTestZoomNavigator(const shape &testShape) : GuiTestZoomNavigatorBase(testShape)
+  public GuiTestZoomNavigator(const shape &testShape) :
+    GuiTestZoomNavigatorBase(testShape)
   {
   }
 

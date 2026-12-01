@@ -6,10 +6,12 @@
 #uses "classes/splash/shapes/GuiTestTextFieldBase"
 
 //-----------------------------------------------------------------------------
-/** Text Field shape - customization point for projects.
+/**
+  @brief Text Field shape - customization point for projects.
   @details Add or override members of GuiTestTextFieldBase here.
   A project can shadow this file with its own copy to
   change the compared attributes.
+  @AIgeneratedHelpContent
 */
 class GuiTestTextField : GuiTestTextFieldBase
 {
@@ -20,8 +22,10 @@ class GuiTestTextField : GuiTestTextFieldBase
   /**
     @brief Creates a wrapper for one panel shape instance.
     @param testShape Shape object to inspect and validate.
+    @AIgeneratedHelpContent
   */
-  public GuiTestTextField(const shape &testShape) : GuiTestTextFieldBase(testShape)
+  public GuiTestTextField(const shape &testShape) :
+    GuiTestTextFieldBase(testShape)
   {
   }
 

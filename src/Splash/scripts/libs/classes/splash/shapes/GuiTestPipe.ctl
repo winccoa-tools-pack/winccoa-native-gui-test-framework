@@ -6,10 +6,12 @@
 #uses "classes/splash/shapes/GuiTestPipeBase"
 
 //-----------------------------------------------------------------------------
-/** Pipe shape - customization point for projects.
+/**
+  @brief Pipe shape - customization point for projects.
   @details Add or override members of GuiTestPipeBase here.
   A project can shadow this file with its own copy to
   change the compared attributes.
+  @AIgeneratedHelpContent
 */
 class GuiTestPipe : GuiTestPipeBase
 {
@@ -20,8 +22,10 @@ class GuiTestPipe : GuiTestPipeBase
   /**
     @brief Creates a wrapper for one panel shape instance.
     @param testShape Shape object to inspect and validate.
+    @AIgeneratedHelpContent
   */
-  public GuiTestPipe(const shape &testShape) : GuiTestPipeBase(testShape)
+  public GuiTestPipe(const shape &testShape) :
+    GuiTestPipeBase(testShape)
   {
   }
 

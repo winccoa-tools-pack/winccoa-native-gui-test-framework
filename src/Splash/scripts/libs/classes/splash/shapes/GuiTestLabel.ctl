@@ -6,10 +6,12 @@
 #uses "classes/splash/shapes/GuiTestLabelBase"
 
 //-----------------------------------------------------------------------------
-/** Label shape - customization point for projects.
+/**
+  @brief Label shape - customization point for projects.
   @details Add or override members of GuiTestLabelBase here.
   A project can shadow this file with its own copy to
   change the compared attributes.
+  @AIgeneratedHelpContent
 */
 class GuiTestLabel : GuiTestLabelBase
 {
@@ -20,8 +22,10 @@ class GuiTestLabel : GuiTestLabelBase
   /**
     @brief Creates a wrapper for one panel shape instance.
     @param testShape Shape object to inspect and validate.
+    @AIgeneratedHelpContent
   */
-  public GuiTestLabel(const shape &testShape) : GuiTestLabelBase(testShape)
+  public GuiTestLabel(const shape &testShape) :
+    GuiTestLabelBase(testShape)
   {
   }
 

@@ -6,10 +6,12 @@
 #uses "classes/splash/shapes/GuiTestFrameBase"
 
 //-----------------------------------------------------------------------------
-/** Frame shape - customization point for projects.
+/**
+  @brief Frame shape - customization point for projects.
   @details Add or override members of GuiTestFrameBase here.
   A project can shadow this file with its own copy to
   change the compared attributes.
+  @AIgeneratedHelpContent
 */
 class GuiTestFrame : GuiTestFrameBase
 {
@@ -20,8 +22,10 @@ class GuiTestFrame : GuiTestFrameBase
   /**
     @brief Creates a wrapper for one panel shape instance.
     @param testShape Shape object to inspect and validate.
+    @AIgeneratedHelpContent
   */
-  public GuiTestFrame(const shape &testShape) : GuiTestFrameBase(testShape)
+  public GuiTestFrame(const shape &testShape) :
+    GuiTestFrameBase(testShape)
   {
   }
 

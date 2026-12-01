@@ -6,10 +6,12 @@
 #uses "classes/splash/shapes/GuiTestTextEditBase"
 
 //-----------------------------------------------------------------------------
-/** Text Edit shape - customization point for projects.
+/**
+  @brief Text Edit shape - customization point for projects.
   @details Add or override members of GuiTestTextEditBase here.
   A project can shadow this file with its own copy to
   change the compared attributes.
+  @AIgeneratedHelpContent
 */
 class GuiTestTextEdit : GuiTestTextEditBase
 {
@@ -20,8 +22,10 @@ class GuiTestTextEdit : GuiTestTextEditBase
   /**
     @brief Creates a wrapper for one panel shape instance.
     @param testShape Shape object to inspect and validate.
+    @AIgeneratedHelpContent
   */
-  public GuiTestTextEdit(const shape &testShape) : GuiTestTextEditBase(testShape)
+  public GuiTestTextEdit(const shape &testShape) :
+    GuiTestTextEditBase(testShape)
   {
   }
 

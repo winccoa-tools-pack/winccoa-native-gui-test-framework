@@ -6,10 +6,12 @@
 #uses "classes/splash/shapes/GuiTestDpTypeBase"
 
 //-----------------------------------------------------------------------------
-/** DpType shape - customization point for projects.
+/**
+  @brief DpType shape - customization point for projects.
   @details Add or override members of GuiTestDpTypeBase here.
   A project can shadow this file with its own copy to
   change the compared attributes.
+  @AIgeneratedHelpContent
 */
 class GuiTestDpType : GuiTestDpTypeBase
 {
@@ -20,8 +22,10 @@ class GuiTestDpType : GuiTestDpTypeBase
   /**
     @brief Creates a wrapper for one panel shape instance.
     @param testShape Shape object to inspect and validate.
+    @AIgeneratedHelpContent
   */
-  public GuiTestDpType(const shape &testShape) : GuiTestDpTypeBase(testShape)
+  public GuiTestDpType(const shape &testShape) :
+    GuiTestDpTypeBase(testShape)
   {
   }
 

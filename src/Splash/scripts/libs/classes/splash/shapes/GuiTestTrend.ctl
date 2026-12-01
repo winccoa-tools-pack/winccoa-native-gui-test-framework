@@ -6,10 +6,12 @@
 #uses "classes/splash/shapes/GuiTestTrendBase"
 
 //-----------------------------------------------------------------------------
-/** Trend shape - customization point for projects.
+/**
+  @brief Trend shape - customization point for projects.
   @details Add or override members of GuiTestTrendBase here.
   A project can shadow this file with its own copy to
   change the compared attributes.
+  @AIgeneratedHelpContent
 */
 class GuiTestTrend : GuiTestTrendBase
 {
@@ -20,8 +22,10 @@ class GuiTestTrend : GuiTestTrendBase
   /**
     @brief Creates a wrapper for one panel shape instance.
     @param testShape Shape object to inspect and validate.
+    @AIgeneratedHelpContent
   */
-  public GuiTestTrend(const shape &testShape) : GuiTestTrendBase(testShape)
+  public GuiTestTrend(const shape &testShape) :
+    GuiTestTrendBase(testShape)
   {
   }
 

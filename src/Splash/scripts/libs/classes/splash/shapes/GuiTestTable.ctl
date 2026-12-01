@@ -6,10 +6,12 @@
 #uses "classes/splash/shapes/GuiTestTableBase"
 
 //-----------------------------------------------------------------------------
-/** Table shape - customization point for projects.
+/**
+  @brief Table shape - customization point for projects.
   @details Add or override members of GuiTestTableBase here.
   A project can shadow this file with its own copy to
   change the compared attributes.
+  @AIgeneratedHelpContent
 */
 class GuiTestTable : GuiTestTableBase
 {
@@ -20,8 +22,10 @@ class GuiTestTable : GuiTestTableBase
   /**
     @brief Creates a wrapper for one panel shape instance.
     @param testShape Shape object to inspect and validate.
+    @AIgeneratedHelpContent
   */
-  public GuiTestTable(const shape &testShape) : GuiTestTableBase(testShape)
+  public GuiTestTable(const shape &testShape) :
+    GuiTestTableBase(testShape)
   {
   }
 

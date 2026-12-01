@@ -6,10 +6,12 @@
 #uses "classes/splash/shapes/GuiTestPrimitiveTextBase"
 
 //-----------------------------------------------------------------------------
-/** Primitive Text shape - customization point for projects.
+/**
+  @brief Primitive Text shape - customization point for projects.
   @details Add or override members of GuiTestPrimitiveTextBase here.
   A project can shadow this file with its own copy to
   change the compared attributes.
+  @AIgeneratedHelpContent
 */
 class GuiTestPrimitiveText : GuiTestPrimitiveTextBase
 {
@@ -20,8 +22,10 @@ class GuiTestPrimitiveText : GuiTestPrimitiveTextBase
   /**
     @brief Creates a wrapper for one panel shape instance.
     @param testShape Shape object to inspect and validate.
+    @AIgeneratedHelpContent
   */
-  public GuiTestPrimitiveText(const shape &testShape) : GuiTestPrimitiveTextBase(testShape)
+  public GuiTestPrimitiveText(const shape &testShape) :
+    GuiTestPrimitiveTextBase(testShape)
   {
   }
 

@@ -6,10 +6,12 @@
 #uses "classes/splash/shapes/GuiTestRadioBoxBase"
 
 //-----------------------------------------------------------------------------
-/** Radio Box shape - customization point for projects.
+/**
+  @brief Radio Box shape - customization point for projects.
   @details Add or override members of GuiTestRadioBoxBase here.
   A project can shadow this file with its own copy to
   change the compared attributes.
+  @AIgeneratedHelpContent
 */
 class GuiTestRadioBox : GuiTestRadioBoxBase
 {
@@ -20,8 +22,10 @@ class GuiTestRadioBox : GuiTestRadioBoxBase
   /**
     @brief Creates a wrapper for one panel shape instance.
     @param testShape Shape object to inspect and validate.
+    @AIgeneratedHelpContent
   */
-  public GuiTestRadioBox(const shape &testShape) : GuiTestRadioBoxBase(testShape)
+  public GuiTestRadioBox(const shape &testShape) :
+    GuiTestRadioBoxBase(testShape)
   {
   }
 

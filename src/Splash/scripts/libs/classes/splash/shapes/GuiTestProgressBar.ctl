@@ -6,10 +6,12 @@
 #uses "classes/splash/shapes/GuiTestProgressBarBase"
 
 //-----------------------------------------------------------------------------
-/** Progress Bar shape - customization point for projects.
+/**
+  @brief Progress Bar shape - customization point for projects.
   @details Add or override members of GuiTestProgressBarBase here.
   A project can shadow this file with its own copy to
   change the compared attributes.
+  @AIgeneratedHelpContent
 */
 class GuiTestProgressBar : GuiTestProgressBarBase
 {
@@ -20,8 +22,10 @@ class GuiTestProgressBar : GuiTestProgressBarBase
   /**
     @brief Creates a wrapper for one panel shape instance.
     @param testShape Shape object to inspect and validate.
+    @AIgeneratedHelpContent
   */
-  public GuiTestProgressBar(const shape &testShape) : GuiTestProgressBarBase(testShape)
+  public GuiTestProgressBar(const shape &testShape) :
+    GuiTestProgressBarBase(testShape)
   {
   }
 

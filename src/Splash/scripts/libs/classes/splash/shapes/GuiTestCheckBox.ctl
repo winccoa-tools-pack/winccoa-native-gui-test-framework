@@ -6,10 +6,12 @@
 #uses "classes/splash/shapes/GuiTestCheckBoxBase"
 
 //-----------------------------------------------------------------------------
-/** Check Box shape - customization point for projects.
+/**
+  @brief Check Box shape - customization point for projects.
   @details Add or override members of GuiTestCheckBoxBase here.
   A project can shadow this file with its own copy to
   change the compared attributes.
+  @AIgeneratedHelpContent
 */
 class GuiTestCheckBox : GuiTestCheckBoxBase
 {
@@ -20,8 +22,10 @@ class GuiTestCheckBox : GuiTestCheckBoxBase
   /**
     @brief Creates a wrapper for one panel shape instance.
     @param testShape Shape object to inspect and validate.
+    @AIgeneratedHelpContent
   */
-  public GuiTestCheckBox(const shape &testShape) : GuiTestCheckBoxBase(testShape)
+  public GuiTestCheckBox(const shape &testShape) :
+    GuiTestCheckBoxBase(testShape)
   {
   }
 

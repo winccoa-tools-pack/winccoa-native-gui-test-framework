@@ -6,10 +6,12 @@
 #uses "classes/splash/shapes/GuiTestCascadeButtonBase"
 
 //-----------------------------------------------------------------------------
-/** Cascade Button shape - customization point for projects.
+/**
+  @brief Cascade Button shape - customization point for projects.
   @details Add or override members of GuiTestCascadeButtonBase here.
   A project can shadow this file with its own copy to
   change the compared attributes.
+  @AIgeneratedHelpContent
 */
 class GuiTestCascadeButton : GuiTestCascadeButtonBase
 {
@@ -20,8 +22,10 @@ class GuiTestCascadeButton : GuiTestCascadeButtonBase
   /**
     @brief Creates a wrapper for one panel shape instance.
     @param testShape Shape object to inspect and validate.
+    @AIgeneratedHelpContent
   */
-  public GuiTestCascadeButton(const shape &testShape) : GuiTestCascadeButtonBase(testShape)
+  public GuiTestCascadeButton(const shape &testShape) :
+    GuiTestCascadeButtonBase(testShape)
   {
   }
 
