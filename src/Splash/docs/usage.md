@@ -216,6 +216,7 @@ class GuiTestPushButton : GuiTestPushButtonBase
 Verification points compare only the attributes stored in the VP. Extra
 attributes are ignored, attributes that a wrapper no longer returns fail the
 comparison, so teach the VPs again after changing a wrapper.
+
 ### Geometry tolerance
 
 Auto-sized labels get a slightly different width per platform. `assertAttributes()`
