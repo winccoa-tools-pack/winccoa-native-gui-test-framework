@@ -145,12 +145,12 @@ class OaGuiTest : OaTest
   }
 
   /**
-    @brief Stores a screenshot of the current panel and a JSON file with context.
-    @details The files are written to the capture directory of the test case, for
-    example failure-001.png and failure-001.json. The JSON contains the test case
-    ID, the reporting function, the note, the script, the time, the panel, the
-    language and the WinCC OA version, plus the entries of extra. Problems while
-    capturing never change the test result.
+    @brief Stores a screenshot of the current panel and a JSON file.
+    @details The files are written to the capture directory of the test case,
+    for example failure-001.png and failure-001.json. The JSON contains the
+    test case ID, the reporting function, the note, the script, the time, the
+    panel, the language and the WinCC OA version, plus the entries of extra.
+    Problems while capturing never change the test result.
     @param kind Name of the assertion function or "assertAttributes".
     @param note Assertion note.
     @param extra Additional entries, for example the VP ID and the mismatches.
@@ -173,13 +173,15 @@ class OaGuiTest : OaTest
       meta["testCaseId"] = getCurrentTestCaseId();
       meta["kind"] = kind;
       meta["note"] = note;
-      meta["script"] = rootTestFileName.startsWith("Script: ") ? substr(rootTestFileName, 8) : rootTestFileName;
+      meta["script"] = rootTestFileName.startsWith("Script: ") ?
+                         substr(rootTestFileName, 8) : rootTestFileName;
       meta["time"] = formatTime("%Y.%m.%d %H:%M:%S", getCurrentTime());
       meta["language"] = getLocale(getActiveLang());
       meta["winccoaVersion"] = VERSION_NUMERIC;
 
       capture.currentPanel = player.getCurrentPanel();
-      meta["panel"] = capture.currentPanel.moduleName() + "." + capture.currentPanel.name();
+      meta["panel"] = capture.currentPanel.moduleName() + "." +
+                        capture.currentPanel.name();
 
       capture.takeScreenWithMetadata(fileName, meta);
       capture.printLastLocation();
@@ -194,6 +196,7 @@ class OaGuiTest : OaTest
     @brief Returns a value as text for the failure metadata.
     @param value Any value.
     @return JSON text of the value, or an empty string if it cannot be encoded.
+    @AIgeneratedHelpContent
   */
   protected string valueToText(const anytype &value)
   {
@@ -207,80 +210,126 @@ class OaGuiTest : OaTest
     }
   }
 
-  /** @copydoc OaTestBase::assertEqual() Also stores a screenshot on failure. */
-  protected int assertEqual(const anytype &value, const anytype &refValue, const string note = "")
+  /**
+    @copydoc OaTestBase::assertEqual()
+    @details Also stores a screenshot and a JSON file on failure.
+    @AIgeneratedHelpContent
+  */
+  protected int assertEqual(const anytype &value, const anytype &refValue,
+                            const string note = "")
   {
     const int rc = OaTest::assertEqual(value, refValue, note);
 
     if (rc != 0)
-      captureFailure("assertEqual", note, makeMapping("current", valueToText(value), "expected", valueToText(refValue)));
+      captureFailure("assertEqual", note,
+                     makeMapping("current", valueToText(value),
+                                 "expected", valueToText(refValue)));
 
     return rc;
   }
 
-  /** @copydoc OaTestBase::assertNotEqual() Also stores a screenshot on failure. */
-  protected int assertNotEqual(const anytype &value, const anytype &refValue, const string note = "")
+  /**
+    @copydoc OaTestBase::assertNotEqual()
+    @details Also stores a screenshot and a JSON file on failure.
+    @AIgeneratedHelpContent
+  */
+  protected int assertNotEqual(const anytype &value, const anytype &refValue,
+                               const string note = "")
   {
     const int rc = OaTest::assertNotEqual(value, refValue, note);
 
     if (rc != 0)
-      captureFailure("assertNotEqual", note, makeMapping("current", valueToText(value), "unexpected", valueToText(refValue)));
+      captureFailure("assertNotEqual", note,
+                     makeMapping("current", valueToText(value),
+                                 "unexpected", valueToText(refValue)));
 
     return rc;
   }
 
-  /** @copydoc OaTestBase::assertTrue() Also stores a screenshot on failure. */
+  /**
+    @copydoc OaTestBase::assertTrue()
+    @details Also stores a screenshot and a JSON file on failure.
+    @AIgeneratedHelpContent
+  */
   protected int assertTrue(const anytype &condition, const string note = "")
   {
     const int rc = OaTest::assertTrue(condition, note);
 
     if (rc != 0)
-      captureFailure("assertTrue", note, makeMapping("current", valueToText(condition)));
+      captureFailure("assertTrue", note,
+                     makeMapping("current", valueToText(condition)));
 
     return rc;
   }
 
-  /** @copydoc OaTestBase::assertFalse() Also stores a screenshot on failure. */
+  /**
+    @copydoc OaTestBase::assertFalse()
+    @details Also stores a screenshot and a JSON file on failure.
+    @AIgeneratedHelpContent
+  */
   protected int assertFalse(const anytype &condition, const string note = "")
   {
     const int rc = OaTest::assertFalse(condition, note);
 
     if (rc != 0)
-      captureFailure("assertFalse", note, makeMapping("current", valueToText(condition)));
+      captureFailure("assertFalse", note,
+                     makeMapping("current", valueToText(condition)));
 
     return rc;
   }
 
-  /** @copydoc OaTestBase::assertGreater() Also stores a screenshot on failure. */
-  protected int assertGreater(const anytype &value, const anytype &lowerBound, const string note = "")
+  /**
+    @copydoc OaTestBase::assertGreater()
+    @details Also stores a screenshot and a JSON file on failure.
+    @AIgeneratedHelpContent
+  */
+  protected int assertGreater(const anytype &value, const anytype &lowerBound,
+                              const string note = "")
   {
     const int rc = OaTest::assertGreater(value, lowerBound, note);
 
     if (rc != 0)
-      captureFailure("assertGreater", note, makeMapping("current", valueToText(value), "lowerBound", valueToText(lowerBound)));
+      captureFailure("assertGreater", note,
+                     makeMapping("current", valueToText(value),
+                                 "lowerBound", valueToText(lowerBound)));
 
     return rc;
   }
 
-  /** @copydoc OaTestBase::assertLess() Also stores a screenshot on failure. */
-  protected int assertLess(const anytype &value, const anytype &upperBound, const string note = "")
+  /**
+    @copydoc OaTestBase::assertLess()
+    @details Also stores a screenshot and a JSON file on failure.
+    @AIgeneratedHelpContent
+  */
+  protected int assertLess(const anytype &value, const anytype &upperBound,
+                           const string note = "")
   {
     const int rc = OaTest::assertLess(value, upperBound, note);
 
     if (rc != 0)
-      captureFailure("assertLess", note, makeMapping("current", valueToText(value), "upperBound", valueToText(upperBound)));
+      captureFailure("assertLess", note,
+                     makeMapping("current", valueToText(value),
+                                 "upperBound", valueToText(upperBound)));
 
     return rc;
   }
 
-  /** @copydoc OaTestBase::fail() Also stores a screenshot. */
+  /**
+    @copydoc OaTestBase::fail()
+    @details Also stores a screenshot and a JSON file.
+    @AIgeneratedHelpContent
+  */
   protected int fail(const string &reason, const string note = "")
   {
     captureFailure("fail", note, makeMapping("reason", reason));
     return OaTest::fail(reason, note);
   }
 
-  /** @copydoc OaTestBase::abort() Also stores a screenshot. */
+  /**
+    @copydoc OaTestBase::abort()
+    @details Also stores a screenshot and a JSON file.
+    @AIgeneratedHelpContent
+  */
   protected int abort(const string &reason, const string note = "")
   {
     captureFailure("abort", note, makeMapping("reason", reason));

@@ -7,7 +7,10 @@
 #uses "classes/TimeOut"
 #uses "classes/json/JsonFile"
 
-/// Qt::Key_Escape; the product defines no KEY_ESCAPE.
+/**
+  @brief Qt::Key_Escape; the product defines no KEY_ESCAPE.
+  @AIgeneratedHelpContent
+*/
 const int KEY_ESCAPE = 0x01000000;
 
 /**

@@ -18,9 +18,10 @@ class GuiTestShape
 
   //---------------------------------------------------------------------------
   /**
-    @brief Sets the accepted pixel difference of size and position attributes.
+    @brief Sets the accepted pixel difference of size and position.
     @param pixels Largest accepted difference; 0 requires exact geometry.
     @details The setting applies to all shapes until it is changed again.
+    @AIgeneratedHelpContent
   */
   public static void setGeometryTolerance(int pixels)
   {
@@ -29,8 +30,9 @@ class GuiTestShape
 
   //---------------------------------------------------------------------------
   /**
-    @brief Returns the accepted pixel difference of size and position attributes.
+    @brief Returns the accepted pixel difference of size and position.
     @return Tolerance in pixels; 2 unless changed by setGeometryTolerance().
+    @AIgeneratedHelpContent
   */
   public static int getGeometryTolerance()
   {
@@ -101,7 +103,8 @@ class GuiTestShape
         currentValue = jsonDecode(jsonEncode(currentValue, /*compactMode*/ false));
       }
 
-      if (this.isGeometryWithinTolerance(attribute, currentValue, referencetValue))
+      if (this.isGeometryWithinTolerance(attribute, currentValue,
+                                         referencetValue))
         continue;
 
       if (currentValue != referencetValue)

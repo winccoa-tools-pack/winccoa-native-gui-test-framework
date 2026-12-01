@@ -80,14 +80,15 @@ class OaGuiTestScreenCapture
   //------------------------------------------------------------------------------
   /**
     @brief Stores a screenshot and a JSON file that describes it.
-    @details Both files share the base name: name.png and name.json. The JSON file
-    is written even if no panel is available for the screenshot.
+    @details Both files share the base name: name.png and name.json. The JSON
+    file is written even if no panel is available for the screenshot.
     @param name File name without extension, for example failure-001.
     @param metadata Key/value pairs written to the JSON file.
     @return TRUE if the screenshot was stored.
     @AIgeneratedHelpContent
   */
-  public bool takeScreenWithMetadata(const string &name, const mapping &metadata)
+  public bool takeScreenWithMetadata(const string &name,
+                                     const mapping &metadata)
   {
     const bool hasImage = shapeExists(currentPanel);
 
