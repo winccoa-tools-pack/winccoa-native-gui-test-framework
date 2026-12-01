@@ -174,14 +174,14 @@ class OaGuiTest : OaTest
       meta["kind"] = kind;
       meta["note"] = note;
       meta["script"] = rootTestFileName.startsWith("Script: ") ?
-                         substr(rootTestFileName, 8) : rootTestFileName;
+                       substr(rootTestFileName, 8) : rootTestFileName;
       meta["time"] = formatTime("%Y.%m.%d %H:%M:%S", getCurrentTime());
       meta["language"] = getLocale(getActiveLang());
       meta["winccoaVersion"] = VERSION_NUMERIC;
 
       capture.currentPanel = player.getCurrentPanel();
       meta["panel"] = capture.currentPanel.moduleName() + "." +
-                        capture.currentPanel.name();
+                      capture.currentPanel.name();
 
       capture.takeScreenWithMetadata(fileName, meta);
       capture.printLastLocation();
@@ -211,8 +211,13 @@ class OaGuiTest : OaTest
   }
 
   /**
-    @copydoc OaTestBase::assertEqual()
-    @details Also stores a screenshot and a JSON file on failure.
+    @brief Checks that a value equals the reference value.
+    @param value The value that is tested.
+    @param refValue The expected value.
+    @param note Optional assertion message for the bug analysis.
+    @return Result of the OaTest assertion; 0 when it passed.
+    @details Also stores a screenshot and a JSON file on failure, see
+    captureFailure().
     @AIgeneratedHelpContent
   */
   protected int assertEqual(const anytype &value, const anytype &refValue,
@@ -229,8 +234,13 @@ class OaGuiTest : OaTest
   }
 
   /**
-    @copydoc OaTestBase::assertNotEqual()
-    @details Also stores a screenshot and a JSON file on failure.
+    @brief Checks that a value differs from the reference value.
+    @param value The value that is tested.
+    @param refValue The value that must not occur.
+    @param note Optional assertion message for the bug analysis.
+    @return Result of the OaTest assertion; 0 when it passed.
+    @details Also stores a screenshot and a JSON file on failure, see
+    captureFailure().
     @AIgeneratedHelpContent
   */
   protected int assertNotEqual(const anytype &value, const anytype &refValue,
@@ -247,8 +257,12 @@ class OaGuiTest : OaTest
   }
 
   /**
-    @copydoc OaTestBase::assertTrue()
-    @details Also stores a screenshot and a JSON file on failure.
+    @brief Checks that a condition is TRUE.
+    @param condition The condition that is tested.
+    @param note Optional assertion message for the bug analysis.
+    @return Result of the OaTest assertion; 0 when it passed.
+    @details Also stores a screenshot and a JSON file on failure, see
+    captureFailure().
     @AIgeneratedHelpContent
   */
   protected int assertTrue(const anytype &condition, const string note = "")
@@ -263,8 +277,12 @@ class OaGuiTest : OaTest
   }
 
   /**
-    @copydoc OaTestBase::assertFalse()
-    @details Also stores a screenshot and a JSON file on failure.
+    @brief Checks that a condition is FALSE.
+    @param condition The condition that is tested.
+    @param note Optional assertion message for the bug analysis.
+    @return Result of the OaTest assertion; 0 when it passed.
+    @details Also stores a screenshot and a JSON file on failure, see
+    captureFailure().
     @AIgeneratedHelpContent
   */
   protected int assertFalse(const anytype &condition, const string note = "")
@@ -279,8 +297,13 @@ class OaGuiTest : OaTest
   }
 
   /**
-    @copydoc OaTestBase::assertGreater()
-    @details Also stores a screenshot and a JSON file on failure.
+    @brief Checks that a value is greater than the lower bound.
+    @param value The value that is tested.
+    @param lowerBound The lower limit.
+    @param note Optional assertion message for the bug analysis.
+    @return Result of the OaTest assertion; 0 when it passed.
+    @details Also stores a screenshot and a JSON file on failure, see
+    captureFailure().
     @AIgeneratedHelpContent
   */
   protected int assertGreater(const anytype &value, const anytype &lowerBound,
@@ -297,8 +320,13 @@ class OaGuiTest : OaTest
   }
 
   /**
-    @copydoc OaTestBase::assertLess()
-    @details Also stores a screenshot and a JSON file on failure.
+    @brief Checks that a value is less than the upper bound.
+    @param value The value that is tested.
+    @param upperBound The upper limit.
+    @param note Optional assertion message for the bug analysis.
+    @return Result of the OaTest assertion; 0 when it passed.
+    @details Also stores a screenshot and a JSON file on failure, see
+    captureFailure().
     @AIgeneratedHelpContent
   */
   protected int assertLess(const anytype &value, const anytype &upperBound,
@@ -315,8 +343,11 @@ class OaGuiTest : OaTest
   }
 
   /**
-    @copydoc OaTestBase::fail()
-    @details Also stores a screenshot and a JSON file.
+    @brief Marks the test case as failed.
+    @param reason Reason why the test case failed.
+    @param note Optional message for the bug analysis.
+    @return Result of OaTest::fail().
+    @details Also stores a screenshot and a JSON file, see captureFailure().
     @AIgeneratedHelpContent
   */
   protected int fail(const string &reason, const string note = "")
@@ -326,8 +357,11 @@ class OaGuiTest : OaTest
   }
 
   /**
-    @copydoc OaTestBase::abort()
-    @details Also stores a screenshot and a JSON file.
+    @brief Aborts the test case.
+    @param reason Reason why the test case was aborted.
+    @param note Optional message for the bug analysis.
+    @return Result of OaTest::abort().
+    @details Also stores a screenshot and a JSON file, see captureFailure().
     @AIgeneratedHelpContent
   */
   protected int abort(const string &reason, const string note = "")
