@@ -8,6 +8,12 @@
 #uses "classes/json/JsonFile"
 
 /**
+  @brief Qt::Key_Escape; the product defines no KEY_ESCAPE.
+  @AIgeneratedHelpContent
+*/
+const int KEY_ESCAPE = 0x01000000;
+
+/**
   @brief Core input player for Splash GUI tests.
   @AIgeneratedHelpContent
 

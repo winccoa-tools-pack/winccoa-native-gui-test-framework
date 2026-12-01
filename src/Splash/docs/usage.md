@@ -59,6 +59,23 @@ case a unique method name such as `play_testCase010()`.
 The reported ID is also the value of `getCurrentTestCaseId()`. Do not use it
 unchanged in file names, because `::` is not allowed there.
 
+## Failure captures
+
+`OaGuiTest` stores a screenshot and a JSON description for every failed
+assertion, `fail()` and `abort()`. The files live in
+`data/splash/captures/<script path>/` of the test project, one directory per
+test script. The directory is cleared when the script starts.
+
+| File | Content |
+| --- | --- |
+| `failure-NNN.png` | The current panel at the time of the failure |
+| `failure-NNN.json` | `kind`, `note`, `testCaseId`, `script`, `panel`, `time`, `language`, `winccoaVersion`, `image` plus `reason` or `current`/`expected` |
+| `latest-success.png` | The panel after the last successful `makeCurrent()` |
+| `latest-failed.png`, `latest-failed.json` | The last verification point mismatch with its attribute differences |
+
+Test projects keep these files in `Projects/Stored/Failed/.../data/splash/captures`
+and in the zipped project of a Jenkins run. Exceptions thrown by input helpers,
+for example for a missing shape, are not captured yet.
 ## Test guide panel
 
 `panels/vision/tc_quide.pnl` is a reusable guide panel for interactive GUI test
@@ -134,6 +151,8 @@ names. Timeouts are in milliseconds; zero checks the current state once.
 Table cells must already be visible; automatic scrolling is not implemented.
 `pressShortcut` focuses its target by clicking before sending the key.
 
+The player defines `KEY_ESCAPE` (Qt::Key_Escape) because the product has no constant for it.
+
 ## Shape wrappers
 
 Typed `GuiTestShape` wrappers provide shape-specific attribute snapshots through
@@ -168,6 +187,13 @@ Reusable standalone checks and their current results are documented in
 [the input-player test directory](https://github.com/winccoa-tools-pack/winccoa-native-gui-test-framework/tree/main/tests/WinCC_OA_Test/TestSuites/suite_shapes/sub_unit/scripts/tests/libs/classes/inputPlayer).
 The existing combined test script is preserved separately.
 
+### Geometry tolerance
+
+Auto-sized labels get a slightly different width per platform. `assertAttributes()`
+therefore accepts differences of up to 2 pixels for `size.*` and `position.*`
+attributes. Change the limit for all shapes with
+`GuiTestShape::setGeometryTolerance(pixels)`; `0` requires exact geometry and
+`GuiTestShape::getGeometryTolerance()` returns the current value.
 ## Touch input
 
 `SplashInputEventPlayer` offers `touchFrame`, `tapShape`, `doubleTapShape`,
