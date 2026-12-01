@@ -187,6 +187,36 @@ Reusable standalone checks and their current results are documented in
 [the input-player test directory](https://github.com/winccoa-tools-pack/winccoa-native-gui-test-framework/tree/main/tests/WinCC_OA_Test/TestSuites/suite_shapes/sub_unit/scripts/tests/libs/classes/inputPlayer).
 The existing combined test script is preserved separately.
 
+### Customizing wrappers
+
+Every wrapper consists of two classes. `GuiTestXxxBase` holds the framework
+behavior, the empty end class `GuiTestXxx : GuiTestXxxBase` is what
+`getTestObject()` creates. A project customizes an end class with a file of the
+same path in its own scripts folder; it shadows the one shipped with Splash:
+
+```ctrl
+// <project>/scripts/libs/classes/splash/shapes/GuiTestPushButton.ctl
+#uses "classes/splash/shapes/GuiTestPushButtonBase"
+
+class GuiTestPushButton : GuiTestPushButtonBase
+{
+  public GuiTestPushButton(const shape &testShape) : GuiTestPushButtonBase(testShape)
+  {
+  }
+
+  public mapping getCurrentAttributes()
+  {
+    mapping attributes = GuiTestPushButtonBase::getCurrentAttributes();
+    mappingRemove(attributes, "fill");
+    return attributes;
+  }
+};
+```
+
+Verification points compare only the attributes stored in the VP. Extra
+attributes are ignored, attributes that a wrapper no longer returns fail the
+comparison, so teach the VPs again after changing a wrapper.
+
 ### Geometry tolerance
 
 Auto-sized labels get a slightly different width per platform. `assertAttributes()`
