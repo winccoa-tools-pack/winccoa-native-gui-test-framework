@@ -149,6 +149,15 @@ jobs:
           paths: ${{ env.TEST_PROJECT_PATH }}/Results/jUnit*.xml
           show: fail,skip
 
+      - name: Publish JUnit Test Report
+        if: ${{ always() && steps.junit-results.outputs.has-results == 'true' }}
+        uses: mikepenz/action-junit-report@v4
+        with:
+          fail_on_failure: true
+          require_tests: true
+          report_paths: ${{ env.TEST_PROJECT_PATH }}/Results/jUnit*.xml
+          detailed_summary: true
+
       - name: Fail when test execution or jUnit export failed
         if: ${{ always() }}
         shell: bash
