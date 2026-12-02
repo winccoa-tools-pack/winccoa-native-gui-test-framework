@@ -191,10 +191,12 @@ class GuiTestShape
   /// Holder to real shape.
   protected shape testShape;
 
+  /// TRUE until the shape was logged once by assertAttributes().
+  protected bool firstTimeCheck = true;
+
 //-----------------------------------------------------------------------------
 //@private members
 //-----------------------------------------------------------------------------
-  bool firstTimeCheck = true;
 
   /// Largest accepted pixel difference of size and position attributes.
   private static int geometryTolerance = 2;

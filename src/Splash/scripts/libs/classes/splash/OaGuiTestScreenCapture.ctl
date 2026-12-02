@@ -63,7 +63,7 @@ class OaGuiTestScreenCapture
   */
   public void takeScreen(const string &suffix)
   {
-    if (!shapeExists(currentPanel))
+    if (!hasPanel())
       return;
 
     if (!isdir(getImagesDir()))
@@ -90,7 +90,7 @@ class OaGuiTestScreenCapture
   public bool takeScreenWithMetadata(const string &name,
                                      const mapping &metadata)
   {
-    const bool hasImage = shapeExists(currentPanel);
+    const bool hasImage = hasPanel();
 
     if (hasImage)
       takeScreen(name);
@@ -119,6 +119,19 @@ class OaGuiTestScreenCapture
   public void printLastLocation()
   {
     throwError(makeError("", PRIO_INFO, ERR_CONTROL, 0, tr("Current panel has been captured into $1").subst(imagePath)));
+  }
+
+  //------------------------------------------------------------------------------
+  /**
+    @brief Checks whether a panel is available for screenshots.
+    @details shapeExists() exists only in UI managers; CTRL managers have no
+    screen and therefore no panel.
+    @return TRUE if currentPanel is an existing panel.
+    @AIgeneratedHelpContent
+  */
+  public bool hasPanel()
+  {
+    return isFunctionDefined("shapeExists") && shapeExists(currentPanel);
   }
 
 

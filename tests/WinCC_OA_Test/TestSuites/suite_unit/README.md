@@ -12,7 +12,7 @@ This suite tests non-GUI CTRL behavior in `classes/splash/Splash` using
 | Test project | `unit` |
 | Subproject | `sub_unit` |
 | Manager | CTRL |
-| Manager options | `tests/libs/classes/splash/Splash.ctl -n` |
+| Manager options | one `tests/libs/classes/splash/<name>.ctl -n` per script, see Coverage |
 
 [testProj.unit.config](testProj.unit.config) registers the test manager.
 The `unit` entry in [testRuns.config](../../testRuns.config) selects this suite.
@@ -41,6 +41,24 @@ Parameter tests create `data/oaTest_Splash_params.ctl` in the test project,
 refuse to overwrite an existing file and remove their fixture afterward.
 Tests that alter the static script-path cache restore its previous value.
 The default constructor can create `scripts/tests/splash` when it is absent.
+
+## Failure captures, geometry tolerance and wrapper classes
+
+These scripts run in a CTRL manager without a display. They exercise the
+logic around the GUI parts, not the screenshots themselves.
+
+| Script | Checks |
+| --- | --- |
+| `OaGuiTestScreenCapture.ctl` | The JSON file is written without a panel, a repeated name replaces the file, several captures coexist, clearing removes the directory and the files of its parent, test cases stay isolated |
+| `OaGuiTest.ctl` | `captureFailure()` writes `failure-NNN.json` with the standard metadata and the given extras, the counter numbers the files, a name replaces the number, `valueToText()` and `getReportedTestCaseId()` |
+| `shapes/GuiTestShape.ctl` | Default, setter and getter of the geometry tolerance, `size.*` and `position.*` within and beyond the tolerance, tolerance 0, float values, exact comparison of other attributes, missing attributes |
+| `shapes/GuiTestWrappers.ctl` | Every `GuiTestXxxBase.ctl` has an end class `GuiTestXxx` that derives from it, every Base class implements `getCurrentAttributes()`, end classes can be created and share the static tolerance |
+
+The shape tests use a probe class that returns fixed attributes, because a CTRL
+manager has no shapes. The `OaGuiTest` tests use a probe class that exposes the
+protected capture functions. The capture tests write below
+`data/splash/captures/splashUnit/` of the test project and remove it afterward.
+Screenshots (`.png`) need a UI manager and are covered by the GUI suites.
 
 ## Exclusions
 

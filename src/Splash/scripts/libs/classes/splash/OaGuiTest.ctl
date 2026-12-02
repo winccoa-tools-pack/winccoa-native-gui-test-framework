@@ -180,8 +180,12 @@ class OaGuiTest : OaTest
       meta["winccoaVersion"] = VERSION_NUMERIC;
 
       capture.currentPanel = player.getCurrentPanel();
-      meta["panel"] = capture.currentPanel.moduleName() + "." +
-                      capture.currentPanel.name();
+
+      if (capture.hasPanel())
+        meta["panel"] = capture.currentPanel.moduleName() + "." +
+                        capture.currentPanel.name();
+      else
+        meta["panel"] = "";
 
       capture.takeScreenWithMetadata(fileName, meta);
       capture.printLastLocation();
