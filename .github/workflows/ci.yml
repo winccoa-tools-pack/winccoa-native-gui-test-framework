@@ -142,13 +142,6 @@ jobs:
           echo "has-results=true" >> "$GITHUB_OUTPUT"
           echo "junit-file=${JUNIT_FILE}" >> "$GITHUB_OUTPUT"
 
-      - name: Publish jUnit dashboard
-        if: ${{ always() && steps.junit-results.outputs.has-results == 'true' }}
-        uses: test-summary/action@v2
-        with:
-          paths: ${{ env.TEST_PROJECT_PATH }}/Results/jUnit*.xml
-          show: fail,skip
-
       - name: Publish JUnit Test Report
         if: ${{ always() && steps.junit-results.outputs.has-results == 'true' }}
         uses: mikepenz/action-junit-report@v4
