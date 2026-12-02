@@ -35,6 +35,26 @@ imports a Splash class.
    supported workflow changes. Keep implementation details out of consumer
    guidance unless they are needed to use or diagnose the public API.
 
+## Keep-Artifacts Maintenance
+
+`-dbg splash.keepArtifacts` is an opt-in run mode. It must preserve normal
+behavior when disabled and must never overwrite committed VP or capture
+references automatically.
+
+- `OaGuiTestScreenCapture.setArtifactMode()` creates and selects the run artifact
+  directory; `getArtifactRunId()` supplies the shared run ID.
+- `OaGuiTestScreenCapture.writeManifest()` writes only in keep-artifacts mode.
+- `SplashVp.setArtifactMode()` and `SplashVpPanel.getMetaRelPath()` route VP
+  writes to the same run ID under `data/splash/artifacts/<run-id>/vps/`.
+- `OaGuiTest.beforeTc()` creates the run ID once and synchronizes capture and
+  VP artifact mode for every test case.
+- Failure capture metadata and the manifest must not expose unresolved shape or
+  panel objects; record serializable IDs, paths and values only.
+
+Add OaTest coverage for normal paths, keep-artifacts paths, manifest metadata,
+run-ID reuse, shape-VP layout and panel-VP layout. UI screenshots still require
+an integration run through WCCOAui; CTRL-only tests cannot prove image capture.
+
 ## Focused Maintainer Skills
 
 - [Guide panel and stop handshake](../tc-quide-panel/SKILL.md): panel ownership,
