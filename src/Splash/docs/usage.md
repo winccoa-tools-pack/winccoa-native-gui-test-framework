@@ -76,6 +76,24 @@ test script. The directory is cleared when the script starts.
 Test projects keep these files in `Projects/Stored/Failed/.../data/splash/captures`
 and in the zipped project of a Jenkins run. Exceptions thrown by input helpers,
 for example for a missing shape, are not captured yet.
+
+## Keep-artifacts mode
+
+Start a GUI test with `-dbg splash.keepArtifacts` to keep the current run outside
+the committed VP and capture reference directories:
+
+```text
+data/splash/artifacts/<run-id>/captures/<test-case>/
+data/splash/artifacts/<run-id>/vps/<vp-id>.json
+data/splash/artifacts/<run-id>/vps/panels/<vp-id>.json
+```
+
+The run ID is created once and reused by every test case in the run. A capture
+manifest is written as `manifest.json` in the test-case directory. The manifest
+lists the test case, run ID, failure metadata and, when applicable, the VP files
+created or inspected during the test. Normal runs keep the existing
+`data/splash/captures/` and `data/splash/VPs/` behavior and do not overwrite
+reference files.
 ## Test guide panel
 
 `panels/vision/tc_quide.pnl` is a reusable guide panel for interactive GUI test

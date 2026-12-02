@@ -17,6 +17,33 @@ class SplashVp
 {
 
   public static bool teachMode = isDbgFlag("splash.teachMode");
+  public static bool keepArtifacts = isDbgFlag("splash.keepArtifacts");
+  public static string artifactRunId = keepArtifacts ?
+                                       formatTime("%Y%m%d_%H%M%S", getCurrentTime()) :
+                                       "";
+
+  //------------------------------------------------------------------------------
+  /**
+    @brief Configures isolated VP artifact storage.
+    @param enabled TRUE to keep generated VPs outside committed references.
+    @param runId Optional run directory name.
+  */
+  public static void setArtifactMode(const bool enabled,
+                                     const string runId = "")
+  {
+    keepArtifacts = enabled;
+
+    if (!enabled)
+    {
+      artifactRunId = "";
+      return;
+    }
+
+    artifactRunId = runId;
+
+    if (artifactRunId.isEmpty())
+      artifactRunId = formatTime("%Y%m%d_%H%M%S", getCurrentTime());
+  }
 
   //------------------------------------------------------------------------------
   /**
@@ -145,6 +172,10 @@ class SplashVp
   */
   protected string getMetaRelPath()
   {
+    if (keepArtifacts)
+      return "splash/artifacts/" + artifactRunId + "/vps/" +
+             this.id + ".json";
+
     return "splash/VPs/" + this.id + ".json";
   }
 };

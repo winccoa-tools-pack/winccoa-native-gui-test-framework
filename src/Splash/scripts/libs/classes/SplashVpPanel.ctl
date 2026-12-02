@@ -53,6 +53,10 @@ class SplashVpPanel : SplashVp
   */
   protected string getMetaRelPath()
   {
+    if (keepArtifacts)
+      return "splash/artifacts/" + artifactRunId + "/vps/panels/" +
+             this.id + ".json";
+
     return "splash/VPs/panels/" + this.id + ".json";
   }
 

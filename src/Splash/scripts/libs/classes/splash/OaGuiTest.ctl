@@ -100,6 +100,18 @@ class OaGuiTest : OaTest
     if (testCaseId != "play")
       tcRelDir += "/" + testCaseId;
 
+    const bool keepArtifacts = isDbgFlag("splash.keepArtifacts") ||
+                               OaGuiTestScreenCapture::keepArtifacts;
+
+    if (keepArtifacts)
+    {
+      if (OaGuiTestScreenCapture::getArtifactRunId().isEmpty())
+        OaGuiTestScreenCapture::setArtifactMode(TRUE, "");
+
+      SplashVp::setArtifactMode(
+        TRUE, OaGuiTestScreenCapture::getArtifactRunId());
+    }
+
     capture = OaGuiTestScreenCapture(tcRelDir);
     capture.clearCaptures();
     failureCount = 0;
@@ -188,6 +200,18 @@ class OaGuiTest : OaTest
         meta["panel"] = "";
 
       capture.takeScreenWithMetadata(fileName, meta);
+
+      mapping manifest = meta;
+
+      if (!currentVpId.isEmpty())
+      {
+        manifest["vpFiles"] = makeDynString(
+                                "data/splash/artifacts/" +
+                                OaGuiTestScreenCapture::getArtifactRunId() +
+                                "/" + currentVpId + ".json");
+      }
+
+      capture.writeManifest(manifest);
       capture.printLastLocation();
     }
     catch
@@ -390,7 +414,11 @@ class OaGuiTest : OaTest
   */
   protected int assertVP(const string &vpId, const vector<shape> &shapes, const string note = "", float timeout = 2.0)
   {
-    currentVpId = vpId;
+    if (OaGuiTestScreenCapture::keepArtifacts)
+      currentVpId = "vps/" + vpPrefix + vpId;
+    else
+      currentVpId = vpId;
+
     SplashVp vp = SplashVp(vpPrefix + vpId, shapes);
 
     if (vp.init())
@@ -437,7 +465,11 @@ class OaGuiTest : OaTest
   protected int assertPanelVP(const string &vpId, const shape &panel,
                               const string note = "", float timeout = 2.0)
   {
-    currentVpId = vpId;
+    if (OaGuiTestScreenCapture::keepArtifacts)
+      currentVpId = "vps/panels/" + vpPrefix + vpId;
+    else
+      currentVpId = vpId;
+
     this.info(tr("Verifying panel VP $1").subst(vpId));
     SplashVpPanel panelVp = SplashVpPanel(vpPrefix + vpId, panel);
 

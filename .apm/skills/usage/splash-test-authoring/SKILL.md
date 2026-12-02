@@ -32,6 +32,28 @@ product-specific selectors in the framework.
    Require a fresh OaTest summary with its Failed and Aborted counts; an exit
    code of zero or a successful syntax check alone is not a runtime verdict.
 
+## Keep-Artifacts Mode
+
+Use `-dbg splash.keepArtifacts` only when a run intentionally needs current
+failure artifacts for analysis or VP review. In this mode, Splash keeps run
+output isolated from committed reference files:
+
+- Captures: `data/splash/artifacts/<run-id>/captures/<test-case>/`
+- Shape VPs: `data/splash/artifacts/<run-id>/vps/<vp-id>.json`
+- Panel VPs:
+  `data/splash/artifacts/<run-id>/vps/panels/<vp-id>.json`
+- Workflow metadata:
+  `data/splash/artifacts/<run-id>/captures/<test-case>/manifest.json`
+
+The run ID is shared by all test cases in the run. `manifest.json` identifies
+its test case and run ID and may reference generated VP files. Do not copy
+artifact VPs over committed `data/splash/VPs/` references automatically. Treat
+teach/VP updates as an explicit authoring action after reviewing differences.
+
+Normal runs keep using `data/splash/captures/` and `data/splash/VPs/`. A
+capture must not change the reference baseline unless the user deliberately
+updates the reference VP.
+
 ## OaGuiTest Case Names
 
 `OaGuiTest` overrides OaTest discovery: each public `int` method whose name

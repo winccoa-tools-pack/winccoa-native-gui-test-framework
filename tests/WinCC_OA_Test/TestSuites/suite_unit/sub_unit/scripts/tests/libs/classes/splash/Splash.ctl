@@ -6,6 +6,8 @@
 */
 
 #uses "classes/oaTest/OaTest"
+#uses "classes/SplashVp"
+#uses "classes/SplashVpPanel"
 #uses "classes/splash/Splash"
 
 /**
@@ -130,6 +132,45 @@ class TstSplash : OaTest
                      "-relative value", "Resolve relative to cached path");
     splash.sTestScriptPath = savedPath;
     this.assertEqual(remove(fixturePath), 0, "Remove owned fixture");
+    return 0;
+  }
+
+  /**
+    @test Normal mode keeps VP metadata under the reference VP directory.
+    @AIgeneratedHelpContent
+  */
+  public int testVpNormalPath()
+  {
+    SplashVp::setArtifactMode(FALSE);
+
+    SplashVp vp = SplashVp("unit/normal");
+    const string metaPath = vp.getMetaPath();
+
+    this.assertEqual(metaPath,
+                     getPath(DATA_REL_PATH, "splash/VPs/unit/normal.json"),
+                     "Reference VP path");
+    this.assertFalse(strpos(metaPath, "/artifacts/") >= 0,
+                     "No artifact directory in normal mode");
+    return 0;
+  }
+
+  /**
+    @test Keep-artifacts mode isolates VP metadata under the run directory.
+    @AIgeneratedHelpContent
+  */
+  public int testVpArtifactPath()
+  {
+    SplashVp::setArtifactMode(TRUE, "unit-run-51");
+
+    SplashVp vp = SplashVp("unit/artifact");
+    const string vpPath = vp.getMetaPath();
+
+    this.assertEqual(vpPath,
+                     getPath(DATA_REL_PATH,
+                             "splash/artifacts/unit-run-51/vps/unit/artifact.json"),
+                     "Artifact VP path");
+
+    SplashVp::setArtifactMode(FALSE);
     return 0;
   }
 

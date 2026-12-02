@@ -49,10 +49,11 @@ logic around the GUI parts, not the screenshots themselves.
 
 | Script | Checks |
 | --- | --- |
-| `OaGuiTestScreenCapture.ctl` | The JSON file is written without a panel, a repeated name replaces the file, several captures coexist, clearing removes the directory and the files of its parent, test cases stay isolated |
+| `OaGuiTestScreenCapture.ctl` | The JSON file is written without a panel, a repeated name replaces the file, several captures coexist, clearing removes the directory and the files of its parent, test cases stay isolated, keep-artifacts uses a run directory and normal mode stays unchanged |
 | `OaGuiTest.ctl` | `captureFailure()` writes `failure-NNN.json` with the standard metadata and the given extras, the counter numbers the files, a name replaces the number, `valueToText()` and `getReportedTestCaseId()` |
 | `shapes/GuiTestShape.ctl` | Default, setter and getter of the geometry tolerance, `size.*` and `position.*` within and beyond the tolerance, tolerance 0, float values, exact comparison of other attributes, missing attributes |
 | `shapes/GuiTestWrappers.ctl` | Every `GuiTestXxxBase.ctl` has an end class `GuiTestXxx` that derives from it, every Base class implements `getCurrentAttributes()`, end classes can be created and share the static tolerance |
+| `Splash.ctl` | VP metadata stays in `splash/VPs/` in normal mode and moves to `splash/artifacts/<run-id>/vps/` in keep-artifacts mode |
 
 The shape tests use a probe class that returns fixed attributes, because a CTRL
 manager has no shapes. The `OaGuiTest` tests use a probe class that exposes the

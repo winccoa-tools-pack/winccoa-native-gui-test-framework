@@ -121,6 +121,59 @@ class TstOaGuiTestScreenCapture : OaTest
   }
 
   /**
+    @test Opt-in keep-artifacts mode uses an isolated run directory.
+    @AIgeneratedHelpContent
+  */
+  public int testKeepArtifactsPath()
+  {
+    OaGuiTestScreenCapture::setArtifactMode(TRUE, "unit-run-51");
+
+    OaGuiTestScreenCapture capture = OaGuiTestScreenCapture(
+                                       "suite_unit/keepArtifacts");
+    capture.clearCaptures();
+    capture.takeScreenWithMetadata("failure-001", makeMapping("kind", "fail"));
+    capture.writeManifest(makeMapping("vpFiles", makeDynString("dpe.json")));
+
+    const string artifactDir = PROJ_PATH + DATA_REL_PATH +
+                               "splash/artifacts/unit-run-51/captures/" +
+                               "suite_unit/keepArtifacts/";
+    this.assertTrue(isfile(artifactDir + "failure-001.json"),
+                    "Artifact JSON exists");
+    this.assertTrue(isfile(artifactDir + "manifest.json"),
+                    "Artifact manifest exists");
+
+    mapping manifest = readMeta(artifactDir + "manifest.json");
+    this.assertEqual(manifest["runId"], "unit-run-51", "Manifest run ID");
+    this.assertEqual(manifest["testCaseId"],
+                     "suite_unit/keepArtifacts", "Manifest test case");
+    this.assertTrue(manifest.contains("vpFiles"), "Manifest VP files");
+
+    OaGuiTestScreenCapture::setArtifactMode(FALSE);
+    rmdir(PROJ_PATH + DATA_REL_PATH + "splash/artifacts/unit-run-51/", true);
+    return 0;
+  }
+
+  /**
+    @test Normal mode keeps the existing captures directory.
+    @AIgeneratedHelpContent
+  */
+  public int testKeepArtifactsDisabledByDefault()
+  {
+    OaGuiTestScreenCapture::setArtifactMode(FALSE);
+
+    OaGuiTestScreenCapture capture = OaGuiTestScreenCapture("normalMode");
+    capture.takeScreenWithMetadata("failure-001", makeMapping("kind", "fail"));
+
+    const string normalDir = PROJ_PATH + DATA_REL_PATH +
+                             "splash/captures/normalMode/";
+    this.assertTrue(isfile(normalDir + "failure-001.json"),
+                    "Normal capture directory stays unchanged");
+
+    rmdir(normalDir, true);
+    return 0;
+  }
+
+  /**
     @test Captures of different test cases do not overwrite each other.
     @AIgeneratedHelpContent
   */
@@ -149,7 +202,9 @@ class TstOaGuiTestScreenCapture : OaTest
   */
   public int tearDown()
   {
+    OaGuiTestScreenCapture::setArtifactMode(FALSE);
     rmdir(PROJ_PATH + DATA_REL_PATH + "splash/captures/splashUnit/", true);
+    rmdir(PROJ_PATH + DATA_REL_PATH + "splash/artifacts/", true);
     return OaTest::tearDown();
   }
 
