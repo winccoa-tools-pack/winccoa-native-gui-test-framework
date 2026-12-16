@@ -903,8 +903,8 @@ class Splash
 
     int count;
     const string sResult = replaceHotKeyLines(script, sHotKey, keyCode, modifiers,
-                           readConfig(sCfgVpNamePattern, sDefaultVpNamePattern),
-                           sTestPath, sTestName, count);
+      readConfig(sCfgVpNamePattern, sDefaultVpNamePattern),
+      sTestPath, sTestName, count);
 
     logger.info(tr("Splash replaced $1 key press(es) of the hotkey '$2' by panel verification points")
                 .subst(count, sHotKey));
