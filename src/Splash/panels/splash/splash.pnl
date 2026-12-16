@@ -336,27 +336,11 @@ rebuildTree()
   can safely be called again to pick up newly created subdirectories. */
 fswAddPathRecursive(string sDir)
 {
-  sDir = SplashFileWatcherPath::normalizeDirectory(sDir);
+  dyn_string directories =
+    SplashFileWatcherPath::collectDirectories(sDir);
 
-  if (sDir == \"\")
-    return;
-
-  const string sNativeDir = makeNativePath(sDir);
-
-  if (!isdir(sNativeDir))
-    return;
-
-  fswAddPath(sNativeDir);
-
-  dyn_string dsDirs = getFileNames(sNativeDir, \"*\", FILTER_DIRS);
-
-  for (int i = 1; i <= dynlen(dsDirs); i++)
-  {
-    if (dsDirs[i] == \".\" || dsDirs[i] == \"..\")
-      continue;
-
-    fswAddPathRecursive(sDir + dsDirs[i]);
-  }
+  for (int i = 1; i <= dynlen(directories); i++)
+    fswAddPath(makeNativePath(directories[i]));
 }
 
 //------------------------------------------------------------------------------

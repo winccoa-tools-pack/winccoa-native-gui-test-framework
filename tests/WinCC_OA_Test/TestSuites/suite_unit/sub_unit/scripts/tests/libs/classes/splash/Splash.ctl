@@ -136,6 +136,28 @@ class TstSplash : OaTest
       "C:/work/splash/scripts/", "Keep an existing trailing slash");
     this.assertEqual(SplashFileWatcherPath::normalizeDirectory(""), "",
                      "Preserve an empty path");
+
+    const string root = getPath(DATA_REL_PATH) + "SplashFileWatcherPathTest";
+    rmdir(root, TRUE);
+    this.assertTrue(mkdir(root), "Create watcher test root");
+    this.assertTrue(mkdir(root + "/child"), "Create watcher test child");
+    this.assertTrue(mkdir(root + "/child/leaf"), "Create watcher test leaf");
+
+    dyn_string directories =
+      SplashFileWatcherPath::collectDirectories(root);
+
+    this.assertEqual(dynlen(directories), 3,
+                     "Collect root and nested directories");
+
+    const string unixRoot = makeUnixPath(root) + "/";
+    this.assertTrue(dynContains(directories, unixRoot) > 0,
+                    "Collect normalized root directory");
+    this.assertTrue(dynContains(directories, unixRoot + "child/") > 0,
+                    "Collect child directory");
+    this.assertTrue(dynContains(directories, unixRoot + "child/leaf/") > 0,
+                    "Collect leaf directory");
+
+    rmdir(root, TRUE);
     return 0;
   }
 
