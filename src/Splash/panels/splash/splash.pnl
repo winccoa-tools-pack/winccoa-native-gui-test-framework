@@ -7,22 +7,6 @@ PANEL,-1 -1 1301 766 N "WF_PanelBackground" 0
   uiConnect(\"workCB_selChanged\", self.selectionChanged);
   uiConnect(\"workCB_splashStateChanged\", self.splashStateChange);
 
-    dyn_string dsFiles;
-  string pat = \"*.ctl\";
-
-  string absPath = spSplash.getScriptPath();
-
-// DebugN(\"absPath\", absPath);
-  string relPath = \"\";
-
-DebugN(\"path\",absPath, spSplash.getScriptPath(), spSplash);
-  getFilesRecursive(dsFiles, absPath, relPath, pat);
-
-  //remvoe \"/splashRecord.ctl\"
-  int iPos = dynContains(dsFiles, \"/splashRecord.ctl\");
-  if (iPos > 0)
-    dynRemove(dsFiles, iPos);
-
   tTestScripts.addColumn(\"\");
   tTestScripts.addColumn(\"tests\");
   tTestScripts.alternatingRowColors(true);
@@ -30,45 +14,8 @@ DebugN(\"path\",absPath, spSplash.getScriptPath(), spSplash);
   tTestScripts.addColumn(\"files\");
   tTestScripts.addColumn(\"params\");
 
-  addDynToTree(dsFiles);
-
-  //add files without tests
-
-  pat = \"*.[px][nm][l]\";
-  absPath = getPath(PANELS_REL_PATH);
-  relPath = \"\";
-
-  dynClear(dsFiles);
-  getFilesRecursive(dsFiles, absPath, relPath, pat);
-
-  for (int i = dynlen(dsAdditionalPanels); i > 0; i--)
-  {
-    dynInsertAt(dsFiles, dsAdditionalPanels[i], 1);
-  }
-
-      //remove panel extension
-
-  for (int i = dynlen(dsFiles); i > 0; i--)
-  {
-    if (patternMatch(\"/splash/*\", dsFiles[i]))
-    {
-      dynRemove(dsFiles, i);
-    }
-    string s = dsFiles[i];
-    if (s.lastIndexOf(\".\") < 0)
-      continue;
-
-    int iPos = s.length()- s.lastIndexOf(\".\");
-
-    if (iPos >0)
-      s.chop(iPos);
-
-    dsFiles[i] = s;
-  }
-
-  addDynToTree(dsFiles, TRUE);
-
-  tTestScripts.setSorting(0,true);
+  rebuildTree();
+  startFileWatcher();
 }
 
 workCB_selChanged(string sFile, string sParams, string sTC)
@@ -117,7 +64,6 @@ addDynToTree(dyn_string &dsFiles, bool bPanelsOnly = FALSE)
 //       continue;
 
     dyn_string dsSplit = strsplit(dsFiles[i], \"/\"); // first element is empty because paths starting with /
-    if(!bPanelsOnly)DebugN(\"files\",dsSplit, dsFiles[i]);
 
     string sPath, sParent, sParentPath;
     for (int j = 2; j <= dynlen(dsSplit); j++)
@@ -184,6 +130,9 @@ E "#uses \"classes/splash/Splash\"
 mapping mFiles;
 shared_ptr<Splash> spSplash  = new Splash(FALSE); //ready for replay controll
 const dyn_string dsAdditionalPanels = makeDynString(\"/vision/login.pnl\" /*, \"/vision/loginFramework/login_Standard.pnl\"*/);
+
+bool g_bWatcherStarted;  // the file system watcher is registered only once
+bool g_bRefreshPending;  // debounce flag for bursts of change events
 
 enum eNodeType
 {
@@ -298,6 +247,154 @@ setNodeIcon(string sNode, eNodeType nodeType)
   }
   tTestScripts.setIcon(sNode, 0, sIcon);
 }
+
+//------------------------------------------------------------------------------
+/** Collects the test scripts shown in the tree (project relative paths). */
+collectTestScripts(dyn_string &dsFiles)
+{
+  dynClear(dsFiles);
+
+  string absPath = spSplash.getScriptPath();
+  string relPath = \"\";
+
+  getFilesRecursive(dsFiles, absPath, relPath, \"*.ctl\");
+
+  //remove \"/splashRecord.ctl\"
+  int iPos = dynContains(dsFiles, \"/splashRecord.ctl\");
+  if (iPos > 0)
+    dynRemove(dsFiles, iPos);
+}
+
+//------------------------------------------------------------------------------
+/** Collects the panel files shown in the tree (extension already removed). */
+collectPanels(dyn_string &dsFiles)
+{
+  dynClear(dsFiles);
+
+  string absPath = getPath(PANELS_REL_PATH);
+  string relPath = \"\";
+
+  getFilesRecursive(dsFiles, absPath, relPath, \"*.[px][nm][l]\");
+
+  for (int i = dynlen(dsAdditionalPanels); i > 0; i--)
+  {
+    dynInsertAt(dsFiles, dsAdditionalPanels[i], 1);
+  }
+
+  //remove recorder panels and the panel extension
+  for (int i = dynlen(dsFiles); i > 0; i--)
+  {
+    if (patternMatch(\"/splash/*\", dsFiles[i]))
+    {
+      dynRemove(dsFiles, i);
+      continue;
+    }
+    string s = dsFiles[i];
+    if (s.lastIndexOf(\".\") < 0)
+      continue;
+
+    int iPos = s.length()- s.lastIndexOf(\".\");
+
+    if (iPos >0)
+      s.chop(iPos);
+
+    dsFiles[i] = s;
+  }
+}
+
+//------------------------------------------------------------------------------
+/** Clears and refills the tree from the current file system state.
+  The previous selection is restored when the node still exists. */
+rebuildTree()
+{
+  const string sSelected = tTestScripts.selectedItem();
+
+  tTestScripts.clear();
+  mappingClear(mFiles);
+
+  dyn_string dsFiles;
+  collectTestScripts(dsFiles);
+  addDynToTree(dsFiles);
+
+  collectPanels(dsFiles);
+  addDynToTree(dsFiles, TRUE);
+
+  tTestScripts.setSorting(0, true);
+
+  if (sSelected != \"\" && tTestScripts.itemExists(sSelected))
+  {
+    tTestScripts.setSelectedItem(sSelected, true);
+    tTestScripts.ensureItemVisible(sSelected);
+  }
+}
+
+//------------------------------------------------------------------------------
+/** Registers a directory and all its subdirectories at the FileSystemWatcher.
+  fswAddPath() ignores paths that are already monitored, so this function
+  can safely be called again to pick up newly created subdirectories. */
+fswAddPathRecursive(string sDir)
+{
+  strreplace(sDir, \"\\\\\", \"/\");
+
+  if (sDir == \"\" || !isdir(sDir))
+    return;
+
+  if (!sDir.endsWith(\"/\"))
+    sDir += \"/\";
+
+  fswAddPath(sDir);
+
+  dyn_string dsDirs = getFileNames(sDir, \"*\", FILTER_DIRS);
+
+  for (int i = 1; i <= dynlen(dsDirs); i++)
+  {
+    if (dsDirs[i] == \".\" || dsDirs[i] == \"..\")
+      continue;
+
+    fswAddPathRecursive(sDir + dsDirs[i] + \"/\");
+  }
+}
+
+//------------------------------------------------------------------------------
+/** Registers all directories whose content is shown in the tree. */
+registerWatchedPaths()
+{
+  fswAddPathRecursive(spSplash.getScriptPath());
+  fswAddPathRecursive(getPath(PANELS_REL_PATH));
+}
+
+//------------------------------------------------------------------------------
+/** FileSystemWatcher callback: refreshes the tree when test scripts or
+  panels are added, removed or modified. Bursts of events (e.g. a file
+  copy) are debounced to one rebuild. */
+fswPathChangedCB(string sEvent, string sPath)
+{
+  if (g_bRefreshPending)
+    return;
+
+  g_bRefreshPending = true;
+  delay(0, 500); // debounce: collect further events of the same burst
+  g_bRefreshPending = false;
+
+  if (!shapeExists(\"tTestScripts\")) // panel is closing
+    return;
+
+  DebugN(\"splash.pnl: file change detected, refreshing the test tree\", sPath);
+  registerWatchedPaths(); // pick up newly created subdirectories
+  rebuildTree();
+}
+
+//------------------------------------------------------------------------------
+/** Starts the file system watcher once. */
+startFileWatcher()
+{
+  if (g_bWatcherStarted)
+    return;
+
+  g_bWatcherStarted = true;
+  sysConnect(\"fswPathChangedCB\", \"fswPathChanged\");
+  registerWatchedPaths();
+}
 " 0
  5
 "CBRef" "1"
@@ -385,7 +482,10 @@ LANG:10000 4 play
 "main(mapping event)
 {
 //   triggerEvent(self.splashStateChange, eSplash::play);
-  DebugTN(\"spSplash start test now\", spSplash);
+  bool bTeach;
+  getValue(\"cbTeachMode\", \"state\", 0, bTeach);
+  spSplash.teachMode = bTeach;
+  DebugTN(\"spSplash start test now\", spSplash, \"teachMode\", bTeach);
   spSplash.play(txtTestCaseReplay.text, txtPanelSelected.text, txtParams.text);
 //   triggerEvent(self.splashStateChange, eSplash::stop);
   DebugTN(\"test finished\");
@@ -516,7 +616,7 @@ LANG:10000 0
 "dashclr"N "_Transparent"
 "antiAliased" "0"
 "transformable" "0"
-E E 0 1 3 2 1 E U  0 E 40 580 88 601
+E E 0 1 3 2 1 E U  0 E 40 580 89 601
 0 2 2 "0s" 0 0 0 192 0 0  40 580 1
 2
 LANG:10000 43 Noto Sans,-1,16,5,400,0,0,0,0,0,0,0,0,0,0,1
@@ -539,7 +639,7 @@ LANG:10000 0
 "dashclr"N "_Transparent"
 "antiAliased" "0"
 "transformable" "0"
-E E 0 1 3 2 1 E U  0 E 470 590 543 611
+E E 0 1 3 2 1 E U  0 E 470 590 542 611
 0 2 2 "0s" 0 0 0 192 0 0  470 590 1
 2
 LANG:10000 43 Noto Sans,-1,16,5,400,0,0,0,0,0,0,0,0,0,0,1
@@ -635,7 +735,64 @@ LANG:10000 43 Noto Sans,-1,16,5,400,0,0,0,0,0,0,0,0,0,0,1
 LANG:10001 43 Noto Sans,-1,16,5,400,0,0,0,0,0,0,0,0,0,0,1
 0  138 688 242 722
 3 "0s" 0 0 0 0 0 -1  E E E
+13 22
+"pbRefresh"
+""
+1 -1 -7 E E E 1 E 1 E N "_ButtonText" E N "_Button" E E
+ E E
+22 0 0 0 0 0
+E E E
+8
+2
+LANG:10000 37 Baum neu aus dem Dateisystem aufbauen
+LANG:10001 37 Rebuild the tree from the file system
+
+1
+"layoutAlignment" "AlignNone"
+1
+LANG:10000 42 Segoe UI,-1,12,5,400,0,0,0,0,0,0,0,0,0,0,1
+0  -3 -9 90 22
+
+T 
+2
+LANG:10000 7 Refresh
+LANG:10001 7 Refresh
+"main()
+{
+  rebuildTree();
+}" 0
+ E E E
+20 23
+"cbTeachMode"
+""
+1 -1 -1 E E E 1 E 1 E N "_3DText" E N "_3DFace" E E
+ E E
+23 0 0 0 0 0
+E E E
 0
+1
+LANG:10000 84 VP-Referenzen beim Abspielen neu anlegen bzw. ueberschreiben (-dbg splash.teachMode)
+
+2
+"layoutAlignment" "AlignNone"
+"showBackground" "0"
+1
+LANG:10000 41 Segoe UI,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+0  -3 -3 121 121
+1
+T 
+2
+LANG:10000 10 Teach mode
+LANG:10001 10 Teach mode
+
+0 
+2
+LANG:10000 0 
+LANG:10001 0 
+E E
+0 0 0 0 0
+0
+EE0
 LAYER, 1 
 0
 0
@@ -670,14 +827,16 @@ LAYER, 7
 "" ""
 0 1 0 0
 4 1 "LAYOUT_GROUP2" -1
-5 0 
-11 12 13 18 20 
+7 0 
+11 12 13 18 20 22 23 
 
 "S 11" "0 0 1 1"
-"S 12" "3 0 1 1"
-"S 13" "4 0 1 1"
-"S 18" "1 0 1 1"
-"S 20" "2 0 1 1"
+"S 12" "4 0 1 1"
+"S 13" "5 0 1 1"
+"S 18" "2 0 1 1"
+"S 20" "3 0 1 1"
+"S 22" "6 0 1 1"
+"S 23" "1 0 1 1"
 "" ""
 0 1 0 0
 4 2 "LAYOUT_GROUP3" -1
