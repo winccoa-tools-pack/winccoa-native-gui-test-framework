@@ -6,6 +6,7 @@
 #uses "classes/oaTest/OaTestProjectView"
 #uses "classes/hsp/HspScript"
 #uses "classes/hsp/HspGediExt"
+#uses "classes/splash/ErrorHdl/OaLogger"
 #uses "CTRLdebugger"
 #uses "CtrlPv2Admin"
 
@@ -103,7 +104,9 @@ int startGuiTest(string fileName, bool noWarnings = FALSE)
  */
 private int _startTest(string fileName, bool noWarnings, bool guiTest)
 {
-  DebugTN(__FUNCTION__, fileName, noWarnings, guiTest);
+  OaLogger logger = OaLogger();
+  logger.info(tr("Starting $1 test for $2")
+              .subst(guiTest ? tr("GUI") : tr("unit"), fileName));
   HspScript myScript;
   myScript.guiTest = guiTest;
   myScript.setFilePath(makeNativePath(fileName));

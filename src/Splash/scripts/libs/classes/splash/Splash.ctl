@@ -124,39 +124,32 @@ class Splash
   */
   void reactOnCommands(eSplash splashMode, string sDP, string sCommand, string sDP2, string sResponse)
   {
-    DebugTN("wait for command", splashMode);
-
     if (splashMode == eSplash::play)
     {
       if (isAnswer())
       {
-        delay(1); //wait after manag
-
+        delay(1); //wait after manager start
         setCommandOnDP(sCmdReadyPlay);
       }
     }
-    else //recording
+    else if (isAnswer())
     {
-      DebugTN("wait for command ''''''' ", isAnswer());
+      logger.info(tr("Splash recording handshake response received"));
+      delay(0, 300);
+      setCommandOnDP(sCmdReadyRec);
+    }
+    else
+    {
+      logger.info(tr("Received Splash command: $1").subst(sCommand));
 
-      if (isAnswer())
-      {
-        delay(0, 300);
-        setCommandOnDP(sCmdReadyRec);
-      }
-      else
-      {
-        DebugTN("recorrding command", sCommand);
-
-        if (patternMatch(sCmdRec + "*", sCommand) && !inputRecorderIsRecording())  //record now
-          onRecordCmd();
-        else if (patternMatch(sCmdPause + "*", sCommand))  //pause record
-          onPauseCmd();
-        else if (patternMatch(sCmdResume + "*", sCommand))  //continue recording now
-          onResumeCmd();
-        else if (patternMatch(sCmdStop + "*", sCommand))  //stop recording now
-          onStopCmd(sCommand);
-      }
+      if (patternMatch(sCmdRec + "*", sCommand) && !inputRecorderIsRecording())
+        onRecordCmd();
+      else if (patternMatch(sCmdPause + "*", sCommand))
+        onPauseCmd();
+      else if (patternMatch(sCmdResume + "*", sCommand))
+        onResumeCmd();
+      else if (patternMatch(sCmdStop + "*", sCommand))
+        onStopCmd(sCommand);
     }
   }
 
@@ -179,7 +172,7 @@ class Splash
     sUi += _WIN32 ? ".exe" : "";
     string sCmd = getPath(BIN_REL_PATH, sUi);
 
-    DebugTN("run system cmd for recording", sCmd);
+    logger.info(tr("Starting Splash recorder UI for $1").subst(sPanelFile));
 
     dyn_string dsParams = makeDynString("-s", sScriptFile, "-p", sPanelFile, "-PROJ", PROJ);
     dynAppend(dsParams, strsplit(sParams, " "));
@@ -188,7 +181,7 @@ class Splash
 
     system(options);
 
-    DebugTN("run system cmd for recording - finished", sCmd, dsParams);
+    logger.info(tr("Splash recorder UI launch call completed"));
 
     //toDo wait for started UI
     dyn_anytype daRet;
@@ -199,7 +192,8 @@ class Splash
     if (!bExp)
     {
       setCommandOnDP(sCmdRec + " " + sPanelFile + " " + sTestCase + " " + sParams);
-      DebugTN("recording triggered");
+      logger.info(tr("Splash recording command submitted for $1")
+          .subst(sTestCase));
     }
   }
 
@@ -249,15 +243,12 @@ class Splash
 //     //toDo wait for started UI
 //     dyn_anytype daRet;
 //     bool bExp;
-// // DebugTN("########### wait to be ready for playback");
 //     dpWaitForValue(makeDynString("_Splash.command:_original.._value"), makeDynAnytype(sCmdReadyPlay), makeDynString(), daRet, 60, bExp);
 
-// // DebugTN("########### ffffff playback");
 //     if (!bExp)
 //     {
 //       dpSet("_Splash.command", sCmdPlay + " " + sPanelFile + " " + sTestCase,
 //             "_Splash.response", "");
-//       DebugTN("replay triggered");
 //     }
 //   }
 
@@ -301,9 +292,9 @@ class Splash
     sUi += _WIN32 ? ".exe" : "";
     string sCmd = getPath(BIN_REL_PATH, sUi);
     mapping options = makeMapping("program", sCmd,  "arguments", dsParams/*,  "timeout", -1*/);
-    DebugTN("run system cmd for test", options);
+    logger.info(tr("Starting Splash playback UI for $1 on $2")
+          .subst(sTestCase, sPanelFile));
     system(options);
-//     DebugTN("run system cmd for test - finished", options);
   }
 
   /**
@@ -361,7 +352,7 @@ class Splash
     if (patternMatch(sCmdRec + "*", sCommand)) //still recording
     {
       strreplace(sCommand, sCmdRec, sCmdStop);
-      DebugTN("save script on close");
+      logger.info(tr("Stopping Splash recording because its panel is closing"));
       setCommandOnDP(sCommand);
     }
   }
@@ -412,7 +403,8 @@ class Splash
         sScriptFile = getScriptPath() + sScriptFile;
 
       file f = fopen(sScriptFile, "r");
-      DebugTN("file open for reading", f, sScriptFile, getLastError());
+      logger.info(tr("Reading Splash startup parameters from $1")
+          .subst(sScriptFile));
 
       fgets(sParams, 500, f);
       fclose(f);
@@ -607,13 +599,15 @@ class Splash
 //@private members
 //--------------------------------------------------------------------------------
 
+  private OaLogger logger = OaLogger();
+
   //------------------------------------------------------------------------------
   /** Starts the recording of user input. */
   private void onRecordCmd()
   {
     splashState = eSplash::record;
     inputRecorderStart();
-    DebugTN("start recording");
+    logger.info(tr("Splash recording started"));
   }
 
   //------------------------------------------------------------------------------
@@ -654,7 +648,7 @@ class Splash
     createOutputFolders(sOutputRelativePath);
 
     splashState = eSplash::stop;
-    DebugTN("finished recording", sFilename);
+    logger.info(tr("Finishing Splash recording for $1").subst(sFilename));
 
     string sContent = buildScriptFile(sOutputRelativePath, sParams);
 
@@ -671,7 +665,7 @@ class Splash
       return;
     }
 
-    DebugTN("finished recording saved script", sFilename);
+    logger.info(tr("Saved Splash test script $1").subst(sFilename));
 
     formatScript(sScriptPath);
 

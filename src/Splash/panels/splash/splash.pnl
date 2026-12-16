@@ -123,11 +123,14 @@ addDynToTree(dyn_string &dsFiles, bool bPanelsOnly = FALSE)
 }" 0
  E E E E 1 -1 -1 0  60 40
 ""0  1
-E "#uses \"classes/splash/Splash\"
+E "#uses \"classes/splash/ErrorHdl/OaLogger\"
+#uses \"classes/splash/Splash\"
+#uses \"classes/splash/SplashFileWatcherPath\"
 #event selectionChanged(string sFile, string sParams, string sTC)
 #event splashStateChange(eSplash splashState)
 
 mapping mFiles;
+OaLogger splashUiLogger = OaLogger();
 shared_ptr<Splash> spSplash  = new Splash(FALSE); //ready for replay controll
 const dyn_string dsAdditionalPanels = makeDynString(\"/vision/login.pnl\" /*, \"/vision/loginFramework/login_Standard.pnl\"*/);
 
@@ -167,7 +170,6 @@ updateNode(string sTC, string sPanel, string sParams)
   getNodeIdFromFilePath(sPanel, sParent, sNode, sFile);
   if (!mappingHasKey(mFiles, sNode)) //panel
   {
-//     DebugN(\"add node\", sParent, sNode, sFile, mFiles);
     tTestScripts.appendItem(sParent, sNode, sFile);
     setNodeIcon(sNode, eNodeType::panelWithScripts);
 
@@ -182,7 +184,7 @@ updateNode(string sTC, string sPanel, string sParams)
   getNodeIdFromFilePath(sTotalPath, sParent, sNode, sFile);
   if (!mappingHasKey(mFiles, sNode))
   {
-    DebugN(\"add node 2\", sParent, sNode, sFile, mFiles);
+    splashUiLogger.info(tr(\"Added Splash test case to tree: $1\").subst(sFile));
     tTestScripts.appendItem(sParent, sNode, makeDynString(sFile, sFile, sTotalPath));
     //icon and cols
     setNodeIcon(sNode, eNodeType::script);
@@ -334,24 +336,26 @@ rebuildTree()
   can safely be called again to pick up newly created subdirectories. */
 fswAddPathRecursive(string sDir)
 {
-  strreplace(sDir, \"\\\\\", \"/\");
+  sDir = SplashFileWatcherPath::normalizeDirectory(sDir);
 
-  if (sDir == \"\" || !isdir(sDir))
+  if (sDir == \"\")
     return;
 
-  if (!sDir.endsWith(\"/\"))
-    sDir += \"/\";
+  const string sNativeDir = makeNativePath(sDir);
 
-  fswAddPath(sDir);
+  if (!isdir(sNativeDir))
+    return;
 
-  dyn_string dsDirs = getFileNames(sDir, \"*\", FILTER_DIRS);
+  fswAddPath(sNativeDir);
+
+  dyn_string dsDirs = getFileNames(sNativeDir, \"*\", FILTER_DIRS);
 
   for (int i = 1; i <= dynlen(dsDirs); i++)
   {
     if (dsDirs[i] == \".\" || dsDirs[i] == \"..\")
       continue;
 
-    fswAddPathRecursive(sDir + dsDirs[i] + \"/\");
+    fswAddPathRecursive(sDir + dsDirs[i]);
   }
 }
 
@@ -379,7 +383,7 @@ fswPathChangedCB(string sEvent, string sPath)
   if (!shapeExists(\"tTestScripts\")) // panel is closing
     return;
 
-  DebugN(\"splash.pnl: file change detected, refreshing the test tree\", sPath);
+  splashUiLogger.info(tr(\"Splash file changed; refreshing tree: $1\").subst(sPath));
   registerWatchedPaths(); // pick up newly created subdirectories
   rebuildTree();
 }
@@ -451,12 +455,13 @@ LANG:10001 43 Noto Sans,-1,16,5,400,0,0,0,0,0,0,0,0,0,0,1
         sPanel+=\"/\";
       sPanel += dsSplit[i];
     }
-    DebugN(\"selected\", sTC, dsSplit);
+    splashUiLogger.info(tr(\"Selected Splash entry: $1\")
+              .subst(sPanel + \"/\" + sTC));
   }
 
   triggerEvent(\"selectionChanged\", sPanel, sParams, sTC);"
 0 "rightClicked" "(string id, int column)"
-"  DebugN(\"id:\",id);"
+"  splashUiLogger.info(tr(\"Splash context menu selected: $1\").subst(id));"
 E13 11
 "pbPlay"
 "WF"
@@ -485,10 +490,11 @@ LANG:10000 4 play
   bool bTeach;
   getValue(\"cbTeachMode\", \"state\", 0, bTeach);
   spSplash.teachMode = bTeach;
-  DebugTN(\"spSplash start test now\", spSplash, \"teachMode\", bTeach);
+  splashUiLogger.info(tr(\"Starting Splash playback for $1 (teach mode: $2)\")
+                      .subst(txtTestCaseReplay.text, bTeach));
   spSplash.play(txtTestCaseReplay.text, txtPanelSelected.text, txtParams.text);
 //   triggerEvent(self.splashStateChange, eSplash::stop);
-  DebugTN(\"test finished\");
+  splashUiLogger.info(tr(\"Splash playback launch request returned\"));
 }" 0
  E E E
 13 12
@@ -515,7 +521,7 @@ T
 LANG:10000 6 record
 "main(mapping event)
 {
-  DebugTN(event);
+  splashUiLogger.info(tr(\"Splash record button clicked\"));
   string sTC = txtTestCase.text, sFile = txtPanelSelected.text;
 
   if (sTC.isEmpty() || sFile.isEmpty())
@@ -525,11 +531,11 @@ LANG:10000 6 record
   }
 
 //   triggerEvent(self.splashStateChange, eSplash::record);
-  DebugTN(\"spSplash start rec now\", spSplash);
+  splashUiLogger.info(tr(\"Starting Splash recording for $1\").subst(sTC));
 
   spSplash.record(sTC, sFile, txtParams.text);
 //   triggerEvent(self.splashStateChange, eSplash::stop);
-  DebugTN(\"rec finished\");
+  splashUiLogger.info(tr(\"Splash recording start request returned\"));
 }
 " 0
  E E E

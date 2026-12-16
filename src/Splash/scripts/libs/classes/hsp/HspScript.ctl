@@ -24,8 +24,9 @@ int dummyIntHsp = DebugN(__FILE__, __FUNCTION__, __LINE__, "DO NOT PUBLISH THIS 
 #uses "std"
 #uses "classes/oaTest/OaTestProjectView"
 #uses "classes/hsp/HspSettings"
-#uses "CTRLdebugger"
+#uses "classes/splash/ErrorHdl/OaLogger"
 #uses "classes/systemEnvironment/SysEnvCpuMon"
+#uses "CTRLdebugger"
 
 /**
   @brief HspScript is a class for the CTRL script actions.
@@ -516,7 +517,9 @@ class HspScript
   */
   public dyn_string getGuiTestFullPaths()
   {
-    DebugTN(__FUNCTION__, getGuiTestRelPath());
+    OaLogger logger = OaLogger();
+    logger.info(tr("Discovering GUI tests under $1")
+                .subst(getGuiTestRelPath()));
     string dir = getPath(SCRIPTS_REL_PATH, getGuiTestRelPath());
 
     if (dir.isEmpty())
@@ -530,7 +533,7 @@ class HspScript
       ret.append(dir + files.at(i));
     }
 
-    DebugTN(__FUNCTION__, ret);
+    logger.info(tr("Found $1 GUI test scripts").subst(ret.count()));
     return ret;
   }
 
@@ -648,7 +651,8 @@ class HspScript
     else
       fullPathes = getPath("", relPath);
 
-    DebugTN(__FUNCTION__, fullPathes);
+    OaLogger logger = OaLogger();
+    logger.info(tr("Starting $1 GUI test scripts").subst(fullPathes.count()));
     int rc;
 
     for (int i = 0; i < fullPathes.count(); i++)

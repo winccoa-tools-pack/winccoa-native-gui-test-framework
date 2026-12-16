@@ -7,6 +7,7 @@
   @file $relPath
 */
 
+#uses "classes/splash/ErrorHdl/OaLogger"
 #uses "classes/splash/OaGuiTest" // load all necessary classes
 #uses "oaGuiTestShapes"
 
@@ -43,12 +44,12 @@ const int cPause = 3;
 */
 public void showRecordReplayBorder(uint mode = cRecord)
 {
-  DebugTN("function correctly called", mode);
+  OaLogger logger = OaLogger();
   string sModule = "SplashCover";
 
   if (mode == cRecord /* || mode == eSplash::play*/)
   {
-    DebugTN("Calling module");
+    logger.info(tr("Showing Splash recording border"));
     ModuleOn(sModule, 0, 0, 5, 5, 1, 1);
 
     while (!isModuleOpen(sModule))
@@ -61,9 +62,7 @@ public void showRecordReplayBorder(uint mode = cRecord)
   }
   else if (isModuleOpen(sModule))
   {
-//    DebugTN(">>>>>>>>>>>>>>>>>>>>>>>>>>>> moduel off", mode);
     ModuleOff(sModule);
+    logger.info(tr("Hiding Splash record/replay border"));
   }
-
-  DebugTN("end of function reached");
 }

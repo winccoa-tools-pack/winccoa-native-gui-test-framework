@@ -9,6 +9,7 @@
 #uses "classes/SplashVp"
 #uses "classes/SplashVpPanel"
 #uses "classes/splash/Splash"
+#uses "classes/splash/SplashFileWatcherPath"
 
 /**
   @brief Global expected by Splash::getStateFromString; no callbacks enabled.
@@ -118,6 +119,23 @@ class TstSplash : OaTest
                                         "vision/dpe monitor", "tc 1", 2),
                      "vision_dpe_monitor_tc_1_vp2",
                      "Normalize generated VP names");
+    return 0;
+  }
+
+  /**
+    @test Normalize watcher paths to forward slashes and one trailing slash.
+    @AIgeneratedHelpContent
+  */
+  public int testFileWatcherPathNormalization()
+  {
+    this.assertEqual(
+      SplashFileWatcherPath::normalizeDirectory("C:\\work\\splash\\scripts"),
+      "C:/work/splash/scripts/", "Normalize Windows directory path");
+    this.assertEqual(
+      SplashFileWatcherPath::normalizeDirectory("C:/work/splash/scripts/"),
+      "C:/work/splash/scripts/", "Keep an existing trailing slash");
+    this.assertEqual(SplashFileWatcherPath::normalizeDirectory(""), "",
+                     "Preserve an empty path");
     return 0;
   }
 
