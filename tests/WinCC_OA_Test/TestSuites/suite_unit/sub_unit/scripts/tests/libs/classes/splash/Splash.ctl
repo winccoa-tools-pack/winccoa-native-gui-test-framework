@@ -32,18 +32,18 @@ class TstSplash : OaTest
   public int testCommandStates()
   {
     dyn_string commands = makeDynString("play", "pause", "resume", "record",
-                                        "ready for play", "ready for recording");
+        "ready for play", "ready for recording");
     dyn_int states = makeDynInt((int)eSplash::play, (int)eSplash::pause,
-                                (int)eSplash::record, (int)eSplash::record, (int)eSplash::play,
-                                (int)eSplash::record);
+        (int)eSplash::record, (int)eSplash::record, (int)eSplash::play,
+        (int)eSplash::record);
 
     for (int index = 1; index <= dynlen(commands); index++)
     {
       this.assertEqual((int)Splash::getStateFromString(commands[index]),
-                       states[index], commands[index]);
+        states[index], commands[index]);
       this.assertEqual((int)Splash::getStateFromString(
-                         commands[index] + " panel testcase"),
-                       states[index], commands[index] + " with payload");
+          commands[index] + " panel testcase"),
+        states[index], commands[index] + " with payload");
     }
 
     return 0;
@@ -56,11 +56,11 @@ class TstSplash : OaTest
   public int testStoppedAndUnknownStates()
   {
     dyn_string commands = makeDynString("stop", "stop panel testcase",
-                                        "finished", "", "unknown", "PLAY", " record", "not play");
+        "finished", "", "unknown", "PLAY", " record", "not play");
 
     for (int index = 1; index <= dynlen(commands); index++)
       this.assertEqual((int)Splash::getStateFromString(commands[index]),
-                       (int)eSplash::stop, commands[index]);
+        (int)eSplash::stop, commands[index]);
 
     return 0;
   }
@@ -74,16 +74,16 @@ class TstSplash : OaTest
     int keyCode, modifiers;
 
     this.assertTrue(Splash::parseHotKey("F12", keyCode, modifiers),
-                    "Parse F12");
+      "Parse F12");
     this.assertEqual(keyCode, 16777275, "F12 Qt key code");
     this.assertEqual(modifiers, 0, "F12 has no modifiers");
 
     this.assertTrue(Splash::parseHotKey("Ctrl+F12", keyCode, modifiers),
-                    "Parse Ctrl+F12");
+      "Parse Ctrl+F12");
     this.assertEqual(keyCode, 16777275, "Ctrl+F12 Qt key code");
     this.assertEqual(modifiers, 67108864, "Ctrl modifier mask");
     this.assertFalse(Splash::parseHotKey("Ctrl+", keyCode, modifiers),
-                     "Reject a missing key");
+      "Reject a missing key");
     return 0;
   }
 
@@ -97,28 +97,46 @@ class TstSplash : OaTest
     Splash::parseHotKey("F12", keyCode, modifiers);
 
     const string recorded = "void play()\n{\n" +
-                            "  player.keyClick(\"\", KEY_F12, 0);\n" +
-                            "  player.keyClick(\"\", KEY_F12, KEY_CONTROL);\n" +
-                            "  player.keyClick(\"\", KEY_F11, 0);\n" +
-                            "}\n";
+      "  player.keyClick(\"\", KEY_F12, 0);\n" +
+      "  player.keyClick(\"\", KEY_F12, KEY_CONTROL);\n" +
+      "  player.keyClick(\"\", KEY_F11, 0);\n" +
+      "}\n";
     const string generated = Splash::replaceHotKeyLines(
-                               recorded, "F12", keyCode, modifiers,
-                               "$testPath_vp$n", "vision_dpe_monitor_tc1",
-                               "tc1", count);
+        recorded, "F12", keyCode, modifiers,
+        "$testPath_vp$n", "vision_dpe_monitor_tc1",
+        "tc1", count);
 
     this.assertEqual(count, 1, "Replace only the exact hotkey");
     this.assertTrue(generated.contains(
-                      "assertCurrentPanelVP(\"vision_dpe_monitor_tc1_vp1\""),
-                    "Generate a VP call with the default pattern");
+        "assertCurrentPanelVP(\"vision_dpe_monitor_tc1_vp1\""),
+      "Generate a VP call with the default pattern");
     this.assertTrue(generated.contains(
-                      "player.keyClick(\"\", KEY_F12, KEY_CONTROL);"),
-                    "Keep a key press with different modifiers");
+        "player.keyClick(\"\", KEY_F12, KEY_CONTROL);"),
+      "Keep a key press with different modifiers");
     this.assertTrue(generated.contains("player.keyClick(\"\", KEY_F11, 0);"),
-                    "Keep a different key press");
+      "Keep a different key press");
     this.assertEqual(Splash::makeVpName("$testPath_$testName_vp$n",
-                                        "vision/dpe monitor", "tc 1", 2),
-                     "vision_dpe_monitor_tc_1_vp2",
-                     "Normalize generated VP names");
+        "vision/dpe monitor", "tc 1", 2),
+      "vision_dpe_monitor_tc_1_vp2",
+      "Normalize generated VP names");
+    return 0;
+  }
+
+  /**
+    @test Ignore selected shape attributes in a panel VP mapping.
+  */
+  public int testVpIgnoredAttributes()
+  {
+    mapping attributes = makeMapping("text", 2, "visible", true);
+    mapping ignored = makeMapping("PANEL_REF1.as_lineCount",
+        makeDynString("text"));
+
+    mapping filtered = SplashVp::applyIgnoredAttributes(
+        attributes, "PANEL_REF1.as_lineCount", ignored);
+
+    this.assertFalse(filtered.contains("text"), "Remove excluded text attribute");
+    this.assertTrue(filtered.contains("visible"), "Keep other attributes");
+    this.assertTrue(attributes.contains("text"), "Do not mutate input mapping");
     return 0;
   }
 
@@ -135,7 +153,7 @@ class TstSplash : OaTest
       SplashFileWatcherPath::normalizeDirectory("C:/work/splash/scripts/"),
       "C:/work/splash/scripts/", "Keep an existing trailing slash");
     this.assertEqual(SplashFileWatcherPath::normalizeDirectory(""), "",
-                     "Preserve an empty path");
+      "Preserve an empty path");
 
     const string root = getPath(DATA_REL_PATH) + "SplashFileWatcherPathTest";
     rmdir(root, TRUE);
@@ -147,15 +165,15 @@ class TstSplash : OaTest
       SplashFileWatcherPath::collectDirectories(root);
 
     this.assertEqual(dynlen(directories), 3,
-                     "Collect root and nested directories");
+      "Collect root and nested directories");
 
     const string unixRoot = makeUnixPath(root) + "/";
     this.assertTrue(dynContains(directories, unixRoot) > 0,
-                    "Collect normalized root directory");
+      "Collect normalized root directory");
     this.assertTrue(dynContains(directories, unixRoot + "child/") > 0,
-                    "Collect child directory");
+      "Collect child directory");
     this.assertTrue(dynContains(directories, unixRoot + "child/leaf/") > 0,
-                    "Collect leaf directory");
+      "Collect leaf directory");
 
     rmdir(root, TRUE);
     return 0;
@@ -197,15 +215,15 @@ class TstSplash : OaTest
     string savedPath = splash.sTestScriptPath;
     splash.sTestScriptPath = getPath(SCRIPTS_REL_PATH);
     dyn_string contents = makeDynString(
-                            "//params:-user root: -lang en_US.utf8\nvoid main() {}\n",
-                            "//params:  -flag value  \n",
-                            "//params:\n", "//params:-last value",
-                            "//ordinary header\n//params:-ignored\n",
-                            " //params:-ignored\n", "//Params:-ignored\n", "",
-                            "//params:-relative value\n");
+        "//params:-user root: -lang en_US.utf8\nvoid main() {}\n",
+        "//params:  -flag value  \n",
+        "//params:\n", "//params:-last value",
+        "//ordinary header\n//params:-ignored\n",
+        " //params:-ignored\n", "//Params:-ignored\n", "",
+        "//params:-relative value\n");
     dyn_string expected = makeDynString("-user root: -lang en_US.utf8",
-                                        "  -flag value  ", "", "-last value", "", "", "", "",
-                                        "-relative value");
+        "  -flag value  ", "", "-last value", "", "", "", "",
+        "-relative value");
 
     for (int index = 1; index <= dynlen(contents); index++)
     {
@@ -221,12 +239,12 @@ class TstSplash : OaTest
       fputs(contents[index], fixture);
       fclose(fixture);
       this.assertEqual(splash.getParamsFromScript(fixturePath),
-                       expected[index], "Header variant " + index);
+        expected[index], "Header variant " + index);
     }
 
     splash.sTestScriptPath = getPath(DATA_REL_PATH);
     this.assertEqual(splash.getParamsFromScript("oaTest_Splash_params.ctl"),
-                     "-relative value", "Resolve relative to cached path");
+      "-relative value", "Resolve relative to cached path");
     splash.sTestScriptPath = savedPath;
     this.assertEqual(remove(fixturePath), 0, "Remove owned fixture");
     return 0;
@@ -244,10 +262,10 @@ class TstSplash : OaTest
     const string metaPath = vp.getMetaPath();
 
     this.assertEqual(metaPath,
-                     getPath(DATA_REL_PATH, "splash/VPs/unit/normal.json"),
-                     "Reference VP path");
+      getPath(DATA_REL_PATH, "splash/VPs/unit/normal.json"),
+      "Reference VP path");
     this.assertFalse(strpos(metaPath, "/artifacts/") >= 0,
-                     "No artifact directory in normal mode");
+      "No artifact directory in normal mode");
     return 0;
   }
 
@@ -263,9 +281,9 @@ class TstSplash : OaTest
     const string vpPath = vp.getMetaPath();
 
     this.assertEqual(vpPath,
-                     getPath(DATA_REL_PATH,
-                             "splash/artifacts/unit-run-51/vps/unit/artifact.json"),
-                     "Artifact VP path");
+      getPath(DATA_REL_PATH,
+        "splash/artifacts/unit-run-51/vps/unit/artifact.json"),
+      "Artifact VP path");
 
     SplashVp::setArtifactMode(FALSE);
     return 0;
@@ -281,11 +299,11 @@ class TstSplash : OaTest
     string savedPath = splash.sTestScriptPath;
     splash.sTestScriptPath = getPath(SCRIPTS_REL_PATH);
     dyn_string paths = makeDynString("", "missing.txt", "missing.CTL",
-                                     "missing.ctl.backup");
+        "missing.ctl.backup");
 
     for (int index = 1; index <= dynlen(paths); index++)
       this.assertEqual(splash.getParamsFromScript(paths[index]), "",
-                       "Ignore non-script path: " + paths[index]);
+        "Ignore non-script path: " + paths[index]);
 
     splash.sTestScriptPath = savedPath;
     return 0;

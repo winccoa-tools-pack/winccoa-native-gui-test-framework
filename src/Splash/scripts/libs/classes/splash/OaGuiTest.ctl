@@ -463,7 +463,8 @@ class OaGuiTest : OaTest
     @return 0 if all visible shapes match, -1 on first mismatch.
   */
   protected int assertPanelVP(const string &vpId, const shape &panel,
-    const string note = "", float timeout = 2.0)
+    const string note = "", float timeout = 2.0,
+    const mapping ignoredAttributes = makeMapping())
   {
     if (OaGuiTestScreenCapture::keepArtifacts)
       currentVpId = "vps/panels/" + vpPrefix + vpId;
@@ -472,6 +473,7 @@ class OaGuiTest : OaTest
 
     this.info(tr("Verifying panel VP $1").subst(vpId));
     SplashVpPanel panelVp = SplashVpPanel(vpPrefix + vpId, panel);
+    panelVp.setIgnoredAttributes(ignoredAttributes);
 
     if (panelVp.init())
       this.abort(tr("The panel VP $1 can not be initialized!").subst(vpId));
@@ -516,10 +518,50 @@ class OaGuiTest : OaTest
   */
   public int assertCurrentPanelVP(const string &vpId,
     const string note = "",
-    float timeout = 2.0)
+    float timeout = 2.0,
+    const mapping ignoredAttributes = makeMapping())
   {
     shape panel = player.getCurrentPanel();
-    return assertPanelVP(vpId, panel, note, timeout);
+
+    if (!shapeExists(panel))
+      panel = getActivePanelShape();
+
+    if (!shapeExists(panel))
+    {
+      this.abort(tr("No panel is loaded for VP $1").subst(vpId), note);
+      return -1;
+    }
+
+    return assertPanelVP(vpId, panel, note, timeout, ignoredAttributes);
+  }
+
+  //------------------------------------------------------------------------------
+  /**
+    @brief Resolves the root panel when the player has no shape context.
+    @return Active Vision/WinCC OA root panel, or 0 when no panel is loaded.
+  */
+  protected shape getActivePanelShape()
+  {
+    dyn_string modules = getVisionNames();
+
+    for (int i = 1; i <= dynlen(modules); i++)
+    {
+      if (!patternMatch("Vision_1", modules[i]) &&
+        !patternMatch("WinCC_OA_1", modules[i]))
+        continue;
+
+      const string panelName = rootPanel(modules[i]);
+
+      if (panelName.isEmpty())
+        continue;
+
+      const string panelAddress = modules[i] + "." + panelName + ":";
+
+      if (shapeExists(panelAddress))
+        return getShape(panelAddress);
+    }
+
+    return 0;
   }
 
   //------------------------------------------------------------------------------
