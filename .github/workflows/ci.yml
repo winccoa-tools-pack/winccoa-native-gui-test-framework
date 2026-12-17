@@ -142,6 +142,36 @@ jobs:
           echo "has-results=true" >> "$GITHUB_OUTPUT"
           echo "junit-file=${JUNIT_FILE}" >> "$GITHUB_OUTPUT"
 
+      - name: Generate CTRL coverage report
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p .artifacts/ctrl-coverage
+
+          npx --yes @winccoa-tools-pack/npm-winccoa-ctrl-coverage@0.1.4 \
+            "${GITHUB_WORKSPACE}/${{ env.TEST_PROJECT_PATH }}" \
+            --root "${GITHUB_WORKSPACE}" \
+            --include "src/Splash/**" \
+            --exclude "tests/**" \
+            --sources "src/Splash" \
+            --json "${GITHUB_WORKSPACE}/.artifacts/ctrl-coverage/coverage.json" \
+            --cobertura "${GITHUB_WORKSPACE}/.artifacts/ctrl-coverage/cobertura.xml" \
+            --markdown "${GITHUB_WORKSPACE}/.artifacts/ctrl-coverage/coverage.md"
+
+          cat "${GITHUB_WORKSPACE}/.artifacts/ctrl-coverage/coverage.md" >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Upload CTRL coverage artifacts
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ctrl-coverage
+          if-no-files-found: error
+          path: |
+            .artifacts/ctrl-coverage/
+            ${{ env.TEST_PROJECT_PATH }}/**/CovRep_*.xml
+
       - name: Publish JUnit Test Report
         if: ${{ always() && steps.junit-results.outputs.has-results == 'true' }}
         uses: mikepenz/action-junit-report@v4

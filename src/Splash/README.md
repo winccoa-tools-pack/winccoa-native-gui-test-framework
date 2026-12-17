@@ -98,7 +98,26 @@ TBD
 
 ### Code coverage
 
-TBD
+Run the `suite_unit` TestFramework configuration with `CTRL_COVERAGE` enabled.
+The unit suite writes `CovRep_*.xml` coverage reports. Merge and filter those
+reports to the Splash implementation sources with:
+
+```sh
+npx --yes @winccoa-tools-pack/npm-winccoa-ctrl-coverage@0.1.4 \
+  tests/WinCC_OA_Test \
+  --root "$PWD" \
+  --include "src/Splash/**" \
+  --exclude "tests/**" \
+  --sources src/Splash \
+  --json coverage.json \
+  --cobertura cobertura.xml \
+  --markdown coverage.md
+```
+
+Markdown is suitable for GitHub step summaries and pull-request reports. JSON
+provides stable machine-readable counts, while Cobertura integrates with common
+coverage viewers. Files listed under `untested` are not included in coverage
+rates; they identify scripts with no loaded coverage data.
 
 ### Documentation
 
