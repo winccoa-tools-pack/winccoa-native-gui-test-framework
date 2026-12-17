@@ -193,7 +193,7 @@ class Splash
     {
       setCommandOnDP(sCmdRec + " " + sPanelFile + " " + sTestCase + " " + sParams);
       logger.info(tr("Splash recording command submitted for $1")
-          .subst(sTestCase));
+                  .subst(sTestCase));
     }
   }
 
@@ -293,7 +293,7 @@ class Splash
     string sCmd = getPath(BIN_REL_PATH, sUi);
     mapping options = makeMapping("program", sCmd,  "arguments", dsParams/*,  "timeout", -1*/);
     logger.info(tr("Starting Splash playback UI for $1 on $2")
-          .subst(sTestCase, sPanelFile));
+                .subst(sTestCase, sPanelFile));
     system(options);
   }
 
@@ -404,7 +404,7 @@ class Splash
 
       file f = fopen(sScriptFile, "r");
       logger.info(tr("Reading Splash startup parameters from $1")
-          .subst(sScriptFile));
+                  .subst(sScriptFile));
 
       fgets(sParams, 500, f);
       fclose(f);
@@ -1198,67 +1198,67 @@ class Splash
 
     switch (name)
     {
-      case "CTRL":
-      case "CONTROL":
-        return 16777249;
+    case "CTRL":
+    case "CONTROL":
+      return 16777249;
 
-      case "SHIFT":
-        return 16777248;
+    case "SHIFT":
+      return 16777248;
 
-      case "META":
-        return 16777250;
+    case "META":
+      return 16777250;
 
-      case "ALT":
-        return 16777251;
+    case "ALT":
+      return 16777251;
 
-      case "RETURN":
-        return 16777220;
+    case "RETURN":
+      return 16777220;
 
-      case "ENTER":
-        return 16777221;
+    case "ENTER":
+      return 16777221;
 
-      case "LEFT":
-        return 16777234;
+    case "LEFT":
+      return 16777234;
 
-      case "RIGHT":
-        return 16777236;
+    case "RIGHT":
+      return 16777236;
 
-      case "UP":
-        return 16777235;
+    case "UP":
+      return 16777235;
 
-      case "DOWN":
-        return 16777237;
+    case "DOWN":
+      return 16777237;
 
-      case "TAB":
-        return 16777217;
+    case "TAB":
+      return 16777217;
 
-      case "SPACE":
-        return 32;
+    case "SPACE":
+      return 32;
 
-      case "ESC":
-      case "ESCAPE":
-        return 16777216;
+    case "ESC":
+    case "ESCAPE":
+      return 16777216;
 
-      case "BACKSPACE":
-        return 16777219;
+    case "BACKSPACE":
+      return 16777219;
 
-      case "INSERT":
-        return 16777222;
+    case "INSERT":
+      return 16777222;
 
-      case "DELETE":
-        return 16777223;
+    case "DELETE":
+      return 16777223;
 
-      case "HOME":
-        return 16777232;
+    case "HOME":
+      return 16777232;
 
-      case "END":
-        return 16777233;
+    case "END":
+      return 16777233;
 
-      case "PAGEUP":
-        return 16777238;
+    case "PAGEUP":
+      return 16777238;
 
-      case "PAGEDOWN":
-        return 16777239;
+    case "PAGEDOWN":
+      return 16777239;
     }
 
     if ((string)(int)name == name)
