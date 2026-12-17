@@ -508,6 +508,22 @@ class OaGuiTest : OaTest
 
   //------------------------------------------------------------------------------
   /**
+    @brief Verifies the current panel against a panel-wide VP.
+    @param vpId Identifier of the panel VP JSON file.
+    @param note Optional assertion note for reporting.
+    @param timeout Maximum wait time per shape verification.
+    @return 0 if all visible shapes match, -1 on mismatch.
+  */
+  public int assertCurrentPanelVP(const string &vpId,
+                                  const string note = "",
+                                  float timeout = 2.0)
+  {
+    shape panel = player.getCurrentPanel();
+    return assertPanelVP(vpId, panel, note, timeout);
+  }
+
+  //------------------------------------------------------------------------------
+  /**
     @brief Verifies one panel shape against expected attributes.
     @param shapeName Relative name path of the shape.
     @param testAttributes Expected attribute/value map.

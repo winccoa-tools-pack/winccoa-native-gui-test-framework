@@ -37,6 +37,11 @@ enum eSplash
   @brief Controls recording and playback orchestration for Splash test scripts.
   @details Optional settings are read from the config file section
            [winccoa-tools-pack-splash]:
+           - verificationPointHotKey: key or key combination (e.g. F12, Ctrl+F12).
+             Every place where this key was pressed during recording is replaced
+             in the generated test script by a panel verification point.
+           - verificationPointNamePattern: pattern of the VP identifiers, supports
+             $testPath, $testName and $n (default: $testPath_vp$n).
            - preProcessCommand: program from a bin/ directory of the project or its
              subprojects, started before the script is saved. The only argument is
              the absolute path of a temporary .ctl file, which may be modified.
@@ -419,8 +424,172 @@ class Splash
 
     return sParams;
   }
-  // this is the test script (will be generated on recording and overwriting in derived class)
+  //this is the test script (will be generated on recording and overwritting in derived class)
   // public void replayScript() {}
+
+  //------------------------------------------------------------------------------
+  /**
+    @brief Parses a hotkey text like "F12", "Ctrl+F12" or "Ctrl+Shift+D".
+    @details The last token is the key, all tokens before are modifiers
+             (Ctrl, Shift, Alt, Meta). A single modifier key (e.g. "Ctrl") is a
+             valid hotkey as well. The key can be a function key (F1..F35), a
+             letter, a digit, a well known key name (Return, Left, Space ...) or
+             a numeric Qt key code.
+    @param hotKey Hotkey text from the config file.
+    @param keyCode Returns the Qt key code.
+    @param modifiers Returns the modifier mask (KEY_SHIFT | KEY_CONTROL | ...).
+    @return true when the text is a valid hotkey.
+  */
+  public static bool parseHotKey(const string &hotKey, int &keyCode, int &modifiers)
+  {
+    keyCode = 0;
+    modifiers = 0;
+
+    // strsplit() drops an empty last token, so "Ctrl+" has to be rejected here
+    if (hotKey.startsWith("+") || hotKey.endsWith("+"))
+      return false;
+
+    dyn_string tokens = strsplit(hotKey, "+");
+    const int count = dynlen(tokens);
+
+    if (count == 0)
+      return false;
+
+    for (int i = 1; i < count; i++)
+    {
+      string token = tokens[i];
+      token.trim();
+      token = strtoupper(token);
+
+      if (token == "CTRL" || token == "CONTROL" || token == "STRG")
+        modifiers = modifiers | iModControl;
+      else if (token == "SHIFT")
+        modifiers = modifiers | iModShift;
+      else if (token == "ALT")
+        modifiers = modifiers | iModAlt;
+      else if (token == "META" || token == "CMD" || token == "WIN")
+        modifiers = modifiers | iModMeta;
+      else
+        return false;
+    }
+
+    string key = tokens[count];
+    key.trim();
+    keyCode = keyNameToCode(strtoupper(key));
+
+    return keyCode > 0;
+  }
+
+  //------------------------------------------------------------------------------
+  /**
+    @brief Replaces every recorded key press of the hotkey by a panel VP call.
+    @details Recorded key presses are lines like
+             player.keyClick("", KEY_F12, KEY_CONTROL);
+             A line is replaced when its key code and its modifier mask both
+             match the hotkey exactly. The indentation of the line is kept.
+    @param script Recorded script text.
+    @param hotKeyText Hotkey text, only used for the generated comment.
+    @param keyCode Qt key code of the hotkey.
+    @param modifiers Modifier mask of the hotkey.
+    @param vpNamePattern Pattern of the VP identifier ($testPath, $testName, $n).
+    @param testPath Test path used for $testPath (e.g. vision_dpe_monitor_tc1).
+    @param testName Test name used for $testName (e.g. tc1).
+    @param count Returns the count of replaced lines.
+    @return Script text with the verification points.
+  */
+  public static string replaceHotKeyLines(const string &script, const string &hotKeyText,
+                                          int keyCode, int modifiers,
+                                          const string &vpNamePattern,
+                                          const string &testPath, const string &testName,
+                                          int &count)
+  {
+    count = 0;
+
+    string comment = hotKeyText;
+    strreplace(comment, "\n", "");
+    strreplace(comment, "\r", "");
+
+    string result;
+    const int length = strlen(script);
+    int pos = 0;
+
+    while (pos <= length)
+    {
+      const int eol = strpos(script, "\n", pos);
+      string line;
+
+      if (eol < 0)
+      {
+        line = substr(script, pos);
+        pos = length + 1;
+      }
+      else
+      {
+        line = substr(script, pos, eol - pos);
+        pos = eol + 1;
+      }
+
+      if (isHotKeyLine(line, keyCode, modifiers))
+      {
+        count++;
+
+        string indent;
+        int i = 0;
+
+        while (i < strlen(line) && (line[i] == ' ' || line[i] == '\t'))
+        {
+          indent += substr(line, i, 1);
+          i++;
+        }
+
+        const string vpId = makeVpName(vpNamePattern, testPath, testName, count);
+
+        line = indent + "// verification point " + count + " (hotkey " + comment + ")\n" +
+               indent + "assertCurrentPanelVP(\"" + vpId + "\", \"Verification point " + count + "\");";
+      }
+
+      result += line;
+
+      if (eol >= 0)
+        result += "\n";
+    }
+
+    return result;
+  }
+
+  //------------------------------------------------------------------------------
+  /**
+    @brief Builds a VP identifier from the name pattern.
+    @details Characters other than letters, digits and underscore are replaced by
+             an underscore, so the identifier is a valid file name and can be
+             written safely into the generated script.
+    @param pattern Pattern with the placeholders $testPath, $testName and $n.
+    @param testPath Value for $testPath.
+    @param testName Value for $testName.
+    @param n Value for $n.
+    @return VP identifier.
+  */
+  public static string makeVpName(const string &pattern, const string &testPath,
+                                  const string &testName, int n)
+  {
+    string name = pattern;
+    strreplace(name, "$testPath", testPath);
+    strreplace(name, "$testName", testName);
+    strreplace(name, "$n", (string)n);
+
+    string result;
+
+    for (int i = 0; i < strlen(name); i++)
+    {
+      const int c = name[i];
+      const bool valid = (c >= 48 && c <= 57) || (c >= 65 && c <= 90) ||
+                         (c >= 97 && c <= 122) || c == 95;
+
+      result += valid ? substr(name, i, 1) : "_";
+    }
+
+    return result;
+  }
 
 //--------------------------------------------------------------------------------
 //@protected members
@@ -671,6 +840,8 @@ class Splash
     // + add comment before each verifiaction point
     strreplace(script, " assertAttributes(", "\n    // verify attributes\n assertAttributes(");
 
+    script = replaceHotKeys(script, sOutputRelativePath);
+
     // TODO, see also HspScript::makeScriptFromTemlate() how to handle with script templates
     // and replace keywords like author ...
     string sContent;
@@ -683,6 +854,56 @@ class Splash
       sContent += "\n";
 
     return sContent;
+  }
+
+  //------------------------------------------------------------------------------
+  /**
+    @brief Replaces the configured hotkey in the recorded script by panel VPs.
+    @param script Recorded script text.
+    @param sOutputRelativePath Project relative script path, used for the VP names.
+    @return Script text, unchanged when no valid hotkey is configured.
+  */
+  private string replaceHotKeys(const string &script, const string &sOutputRelativePath)
+  {
+    const string sHotKey = readConfig(sCfgHotKey);
+
+    if (sHotKey == "")
+      return script;
+
+    OaLogger logger = OaLogger();
+    int keyCode, modifiers;
+
+    if (!parseHotKey(sHotKey, keyCode, modifiers))
+    {
+      logger.warning(tr("Ignoring invalid Splash config entry $1 = '$2'")
+                     .subst(sCfgHotKey, sHotKey));
+      return script;
+    }
+
+    // vision/dpe_monitor/tc1 from tests/splash/vision/dpe_monitor/tc1.ctl
+    string sTestPath = sOutputRelativePath;
+
+    if (sTestPath.startsWith("tests/splash/"))
+      sTestPath = substr(sTestPath, strlen("tests/splash/"));
+    else if (sTestPath.startsWith("tests/"))
+      sTestPath = substr(sTestPath, strlen("tests/"));
+
+    if (sTestPath.endsWith(".ctl"))
+      sTestPath = substr(sTestPath, 0, strlen(sTestPath) - strlen(".ctl"));
+
+    dyn_string dsParts = strsplit(sTestPath, "/");
+    const string sTestName = dynlen(dsParts) > 0 ? dsParts[dynlen(dsParts)] : sTestPath;
+    strreplace(sTestPath, "/", "_");
+
+    int count;
+    const string sResult = replaceHotKeyLines(script, sHotKey, keyCode, modifiers,
+                           readConfig(sCfgVpNamePattern, sDefaultVpNamePattern),
+                           sTestPath, sTestName, count);
+
+    logger.info(tr("Splash replaced $1 key press(es) of the hotkey '$2' by panel verification points")
+                .subst(count, sHotKey));
+
+    return sResult;
   }
 
   //------------------------------------------------------------------------------
@@ -854,6 +1075,198 @@ class Splash
     return 0;
   }
 
+  //------------------------------------------------------------------------------
+  /**
+    @brief Checks a recorded line for the hotkey.
+    @param line One line of the recorded script.
+    @param keyCode Qt key code of the hotkey.
+    @param modifiers Modifier mask of the hotkey.
+    @return true for a player.keyClick(text, code, modifiers); line of the hotkey.
+  */
+  private static bool isHotKeyLine(const string &line, int keyCode, int modifiers)
+  {
+    string s = line;
+    s.trim();
+
+    const string prefix = "player.keyClick(";
+
+    if (!s.startsWith(prefix) || !s.endsWith(");"))
+      return false;
+
+    // the text argument may contain commas, therefore the arguments are
+    // taken from the end: keyClick(text, code, modifiers);
+    const string args = substr(s, strlen(prefix), strlen(s) - strlen(prefix) - 2);
+    const int lastComma = args.lastIndexOf(",");
+
+    if (lastComma < 0)
+      return false;
+
+    const string rest = substr(args, 0, lastComma);
+    const int prevComma = rest.lastIndexOf(",");
+
+    if (prevComma < 0)
+      return false;
+
+    return keyExprToCode(substr(rest, prevComma + 1)) == keyCode &&
+           modifierExprToMask(substr(args, lastComma + 1)) == modifiers;
+  }
+
+  //------------------------------------------------------------------------------
+  /**
+    @brief Converts the key code expression of a recorded line to a Qt key code.
+    @param expr Number (16777249) or constant (KEY_F12).
+    @return Qt key code or -1 when the expression is unknown.
+  */
+  private static int keyExprToCode(string expr)
+  {
+    expr.trim();
+
+    if ((string)(int)expr == expr)
+      return (int)expr;
+
+    if (expr.startsWith("KEY_"))
+      return keyNameToCode(substr(expr, strlen("KEY_")));
+
+    return -1;
+  }
+
+  //------------------------------------------------------------------------------
+  /**
+    @brief Converts the modifier expression of a recorded line to a modifier mask.
+    @param expr 0, a constant (KEY_CONTROL) or constants joined by | .
+    @return Modifier mask or -1 when the expression is unknown.
+  */
+  private static int modifierExprToMask(const string &expr)
+  {
+    int mask = 0;
+    dyn_string tokens = strsplit(expr, "|");
+
+    for (int i = 1; i <= dynlen(tokens); i++)
+    {
+      string token = tokens[i];
+      token.trim();
+
+      if (token == "" || token == "0")
+        continue;
+
+      if (token == "KEY_SHIFT")
+        mask = mask | iModShift;
+      else if (token == "KEY_CONTROL")
+        mask = mask | iModControl;
+      else if (token == "KEY_ALT")
+        mask = mask | iModAlt;
+      else if (token == "KEY_META")
+        mask = mask | iModMeta;
+      else if ((string)(int)token == token)
+        mask = mask | (int)token;
+      else
+        return -1;
+    }
+
+    return mask;
+  }
+
+  //------------------------------------------------------------------------------
+  /**
+    @brief Converts a key name to the Qt key code.
+    @param name Upper case key name: F1..F35, A..Z, 0..9, a key name or a number.
+    @return Qt key code or -1 when the name is unknown.
+  */
+  private static int keyNameToCode(const string &name)
+  {
+    if (name == "")
+      return -1;
+
+    if (strlen(name) == 1)
+    {
+      const int c = name[0];
+
+      if ((c >= 65 && c <= 90) || (c >= 48 && c <= 57))
+        return c; // Qt uses the ASCII code of the upper case letter or digit
+
+      return -1;
+    }
+
+    if (name[0] == 'F')
+    {
+      const string number = substr(name, 1);
+      const int n = (int)number;
+
+      if ((string)n == number && n >= 1 && n <= 35)
+        return iKeyF1 + n - 1;
+    }
+
+    switch (name)
+    {
+      case "CTRL":
+      case "CONTROL":
+        return 16777249;
+
+      case "SHIFT":
+        return 16777248;
+
+      case "META":
+        return 16777250;
+
+      case "ALT":
+        return 16777251;
+
+      case "RETURN":
+        return 16777220;
+
+      case "ENTER":
+        return 16777221;
+
+      case "LEFT":
+        return 16777234;
+
+      case "RIGHT":
+        return 16777236;
+
+      case "UP":
+        return 16777235;
+
+      case "DOWN":
+        return 16777237;
+
+      case "TAB":
+        return 16777217;
+
+      case "SPACE":
+        return 32;
+
+      case "ESC":
+      case "ESCAPE":
+        return 16777216;
+
+      case "BACKSPACE":
+        return 16777219;
+
+      case "INSERT":
+        return 16777222;
+
+      case "DELETE":
+        return 16777223;
+
+      case "HOME":
+        return 16777232;
+
+      case "END":
+        return 16777233;
+
+      case "PAGEUP":
+        return 16777238;
+
+      case "PAGEDOWN":
+        return 16777239;
+    }
+
+    if ((string)(int)name == name)
+      return (int)name;
+
+    return -1;
+  }
+
   private string sPanel;
   private string sTestCase;
   private dyn_string dsParms;
@@ -875,8 +1288,27 @@ class Splash
 
   /** Config file section of the Splash settings. */
   public static const string sCfgSection = "winccoa-tools-pack-splash";
+  /** Config key: hotkey that is replaced by a panel VP in recorded scripts. */
+  public static const string sCfgHotKey = "verificationPointHotKey";
+  /** Config key: pattern of the VP identifiers. */
+  public static const string sCfgVpNamePattern = "verificationPointNamePattern";
   /** Config key: command started before the recorded script is saved. */
   public static const string sCfgPreProcess = "preProcessCommand";
   /** Config key: command started after the recorded script was saved. */
   public static const string sCfgPostProcess = "postProcessCommand";
+  /** Default pattern of the VP identifiers. */
+  public static const string sDefaultVpNamePattern = "$testPath_vp$n";
+
+  // Qt key codes and modifier masks. The constants KEY_* of the UI manager are
+  // not available in other managers, but the values are the ones of Qt.
+  /** Qt key code of F1, F2..F35 follow directly. */
+  private static const int iKeyF1 = 16777264;
+  /** Qt modifier mask of the Shift key (KEY_SHIFT). */
+  private static const int iModShift = 33554432;
+  /** Qt modifier mask of the Control key (KEY_CONTROL). */
+  private static const int iModControl = 67108864;
+  /** Qt modifier mask of the Alt key (KEY_ALT). */
+  private static const int iModAlt = 134217728;
+  /** Qt modifier mask of the Meta key (KEY_META). */
+  private static const int iModMeta = 268435456;
 };
