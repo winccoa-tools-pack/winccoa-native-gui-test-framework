@@ -27,13 +27,22 @@ imports a Splash class.
    and WinCC OA versions in mind.
 4. Follow the repository's CTRL documentation, localization, formatting, and
    test conventions. Use the `winccoa-control-script` and `winccoa-qa` skills
-   for the relevant language and quality checks.
-5. Validate the changed behavior with focused framework tests. Execute GUI
+   for language and quality checks. For formatting, use the
+   `winccoa-ctl-code-style` skill from `wincc-oa-helper-tools`; run its check
+   after formatting.
+5. Do not use `DebugN`, `DebugTN`, or other `Debug*` calls for production
+   logging. Use `OaLogger` instead: `info()` for normal status and `warning()`
+   for failures. Keep only intentional debugger breakpoints and explicit
+   no-publish sentinel calls.
+6. Validate the changed behavior with focused framework tests. Execute GUI
    tests through WCCOAui; a CTRL-only checker cannot establish UI correctness.
    A zero process exit code without an OaTest summary is not a passing result.
-6. Update the public documentation and the affected consumer skill when a
+7. Update the public documentation and the affected consumer skill when a
    supported workflow changes. Keep implementation details out of consumer
    guidance unless they are needed to use or diagnose the public API.
+8. When reporting local validation in a PR, include the exact WinCC OA version
+   and build, test runs/suites, passed/failed/aborted counts, and execution mode.
+   Do not report only the controller exit code.
 
 ## Keep-Artifacts Maintenance
 

@@ -42,8 +42,11 @@ LANG:10000 0
 string sModule = myModuleName();
 
 
+#uses "classes/splash/ErrorHdl/OaLogger"
+
 main()
 {
+  OaLogger logger = OaLogger();
   bool bRecording = TRUE;
   if(isDollarDefined(\"$MODEREC\"))
   {
@@ -51,12 +54,12 @@ main()
   }
   const string sColorRec = \"<{250,0,4,127},8,{250,0,4,0},4>\";
   const string sColorReplay = \"green\";
-DebugN(\"recording=?\",bRecording);
+  logger.info(tr(\"Splash cover mode: $1\")
+              .subst(bRecording ? tr(\"recording\") : tr(\"replay\")));
   RECTANGLE1.foreCol = bRecording ? sColorRec : sColorReplay;
 
   string flags = self.windowFlags + \"|FramelessWindowHint\";
   self.windowFlags = flags;
-  DebugN(\"windowFlags=\"+self.windowFlags);
   startThread(\"getInFront\");
   moduleShowFullScreen(sModule);
   delay(1);

@@ -13,6 +13,7 @@
 
 //--------------------------------------------------------------------------------
 // Libraries used (#uses)
+#uses "classes/splash/ErrorHdl/OaLogger"
 #uses "classes/splash/Splash"
 //--------------------------------------------------------------------------------
 // Variables and Constants
@@ -31,10 +32,11 @@ global shared_ptr<Splash> spSplash;
 */
 void main()
 {
+  OaLogger logger = OaLogger();
   startThread("threadGetRootPanel");
   sysConnect("workCB_exit", "exitRequested");
   spSplash  = new Splash(FALSE, TRUE); //ready for recording
-  DebugTN("spSplash prepared for recording", spSplash);
+  logger.info(tr("Splash recorder process initialized"));
 }
 
 /**
@@ -42,6 +44,7 @@ void main()
 */
 threadGetRootPanel()
 {
+  OaLogger logger = OaLogger();
   string sLastModuleName, sLastPanelName;
   delay(0, 300);
 
@@ -88,7 +91,8 @@ threadGetRootPanel()
 
             string sNewScript = substr(sScript, 0, iPos + 1) + sCommand + substr(sScript, iPos + 1);
             setValue(sh, "script", "Close", sNewScript);
-            DebugTN("close script updated!!!!!!!!!!!!", sNewScript);
+            logger.info(tr("Installed Splash close handler on $1.$2")
+                        .subst(sLastModuleName, sLastPanelName));
           }
         }
 
@@ -107,5 +111,6 @@ threadGetRootPanel()
 */
 workCB_exit(string event, int exitCode)
 {
-  DebugN("exit requested **************************+");
+  OaLogger logger = OaLogger();
+  logger.info(tr("Splash recorder process exited with code $1").subst(exitCode));
 }

@@ -31,6 +31,9 @@ product-specific selectors in the framework.
    the test project. Do not use a CTRL-manager script launcher for UI replay.
    Require a fresh OaTest summary with its Failed and Aborted counts; an exit
    code of zero or a successful syntax check alone is not a runtime verdict.
+  When reporting local results in a PR, include the exact WinCC OA version and
+  build, test run/suite, passed/failed/aborted counts, and whether the run used
+  CLI, UI, or GEDI.
 
 ## Keep-Artifacts Mode
 

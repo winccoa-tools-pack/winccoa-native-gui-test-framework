@@ -9,6 +9,7 @@
 #uses "classes/SplashVp"
 #uses "classes/SplashVpPanel"
 #uses "classes/splash/Splash"
+#uses "classes/splash/SplashFileWatcherPath"
 
 /**
   @brief Global expected by Splash::getStateFromString; no callbacks enabled.
@@ -61,6 +62,102 @@ class TstSplash : OaTest
       this.assertEqual((int)Splash::getStateFromString(commands[index]),
                        (int)eSplash::stop, commands[index]);
 
+    return 0;
+  }
+
+  /**
+    @test Parse function keys and modifier combinations for VP checkpoints.
+    @AIgeneratedHelpContent
+  */
+  public int testVerificationPointHotKeyParsing()
+  {
+    int keyCode, modifiers;
+
+    this.assertTrue(Splash::parseHotKey("F12", keyCode, modifiers),
+                    "Parse F12");
+    this.assertEqual(keyCode, 16777275, "F12 Qt key code");
+    this.assertEqual(modifiers, 0, "F12 has no modifiers");
+
+    this.assertTrue(Splash::parseHotKey("Ctrl+F12", keyCode, modifiers),
+                    "Parse Ctrl+F12");
+    this.assertEqual(keyCode, 16777275, "Ctrl+F12 Qt key code");
+    this.assertEqual(modifiers, 67108864, "Ctrl modifier mask");
+    this.assertFalse(Splash::parseHotKey("Ctrl+", keyCode, modifiers),
+                     "Reject a missing key");
+    return 0;
+  }
+
+  /**
+    @test Replace exact hotkey lines with named panel verification points.
+    @AIgeneratedHelpContent
+  */
+  public int testVerificationPointHotKeyReplacement()
+  {
+    int keyCode, modifiers, count;
+    Splash::parseHotKey("F12", keyCode, modifiers);
+
+    const string recorded = "void play()\n{\n" +
+                            "  player.keyClick(\"\", KEY_F12, 0);\n" +
+                            "  player.keyClick(\"\", KEY_F12, KEY_CONTROL);\n" +
+                            "  player.keyClick(\"\", KEY_F11, 0);\n" +
+                            "}\n";
+    const string generated = Splash::replaceHotKeyLines(
+                               recorded, "F12", keyCode, modifiers,
+                               "$testPath_vp$n", "vision_dpe_monitor_tc1",
+                               "tc1", count);
+
+    this.assertEqual(count, 1, "Replace only the exact hotkey");
+    this.assertTrue(generated.contains(
+                      "assertCurrentPanelVP(\"vision_dpe_monitor_tc1_vp1\""),
+                    "Generate a VP call with the default pattern");
+    this.assertTrue(generated.contains(
+                      "player.keyClick(\"\", KEY_F12, KEY_CONTROL);"),
+                    "Keep a key press with different modifiers");
+    this.assertTrue(generated.contains("player.keyClick(\"\", KEY_F11, 0);"),
+                    "Keep a different key press");
+    this.assertEqual(Splash::makeVpName("$testPath_$testName_vp$n",
+                                        "vision/dpe monitor", "tc 1", 2),
+                     "vision_dpe_monitor_tc_1_vp2",
+                     "Normalize generated VP names");
+    return 0;
+  }
+
+  /**
+    @test Normalize watcher paths to forward slashes and one trailing slash.
+    @AIgeneratedHelpContent
+  */
+  public int testFileWatcherPathNormalization()
+  {
+    this.assertEqual(
+      SplashFileWatcherPath::normalizeDirectory("C:\\work\\splash\\scripts"),
+      "C:/work/splash/scripts/", "Normalize Windows directory path");
+    this.assertEqual(
+      SplashFileWatcherPath::normalizeDirectory("C:/work/splash/scripts/"),
+      "C:/work/splash/scripts/", "Keep an existing trailing slash");
+    this.assertEqual(SplashFileWatcherPath::normalizeDirectory(""), "",
+                     "Preserve an empty path");
+
+    const string root = getPath(DATA_REL_PATH) + "SplashFileWatcherPathTest";
+    rmdir(root, TRUE);
+    this.assertTrue(mkdir(root), "Create watcher test root");
+    this.assertTrue(mkdir(root + "/child"), "Create watcher test child");
+    this.assertTrue(mkdir(root + "/child/leaf"), "Create watcher test leaf");
+
+    dyn_string directories =
+      SplashFileWatcherPath::collectDirectories(root);
+
+    this.assertEqual(dynlen(directories), 3,
+                     "Collect root and nested directories");
+
+    const string unixRoot = makeUnixPath(root) + "/";
+    this.assertTrue(dynContains(directories, unixRoot) > 0,
+                    "Collect normalized root directory");
+    this.assertTrue(dynContains(directories, unixRoot + "child/") > 0,
+                    "Collect child directory");
+    this.assertTrue(dynContains(directories, unixRoot + "child/leaf/") > 0,
+                    "Collect leaf directory");
+
+    rmdir(root, TRUE);
     return 0;
   }
 

@@ -17,6 +17,32 @@ Splash GUI tests follow the WinCC OA `OaTest` concept.
 | Command line | Repeatable local runs without the IDE UI |
 | TestFramework / CI | Automated gates and release validation |
 
+## Recording verification points
+
+Configure a hotkey in the project config section
+`[winccoa-tools-pack-splash]` to turn its recorded key presses into panel
+verification points. For example:
+
+```ini
+[winccoa-tools-pack-splash]
+verificationPointHotKey = "F12"
+verificationPointNamePattern = "$testPath_vp$n"
+```
+
+`verificationPointHotKey` accepts a key such as `F12` or a combination such as
+`Ctrl+F12`. Only recorded key presses with the configured key and exact
+modifier mask are replaced. Each generated `assertCurrentPanelVP()` checks the
+current panel and creates or compares its VP reference during playback. The
+default name pattern uses `$testPath`, `$testName` and `$n`; other characters
+are normalized to underscores.
+
+Optional `preProcessCommand` and `postProcessCommand` entries can run project
+tools around script saving. Each value must be a plain executable name resolved
+from a project `bin/` directory; Splash passes the temporary script path to the
+pre-process command and the saved script path to the post-process command.
+Commands are started without a shell. If preprocessing fails, the recorded
+script is saved unchanged and postprocessing is skipped.
+
 ## Shape addressing constraints
 
 - Do not use `:` in panel names.

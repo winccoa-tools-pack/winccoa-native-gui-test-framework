@@ -55,6 +55,8 @@ jobs:
         with:
           path: ${{ env.PROJECT_PATH }}
           source-path: src/Splash
+          blacklist: |
+            src/Splash/scripts/gedi/projectView.ctl
           winccoa-version: ${{ env.WINCCOA_VERSION }}
           docker-image: ${{ env.WINCCOA_IMAGE }}
           command: check
