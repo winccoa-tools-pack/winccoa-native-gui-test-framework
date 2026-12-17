@@ -478,6 +478,12 @@ class OaGuiTest : OaTest
     if (panelVp.init())
       this.abort(tr("The panel VP $1 can not be initialized!").subst(vpId));
 
+    if (SplashVp::teachMode)
+    {
+      currentVpId = "";
+      return 0;
+    }
+
     mapping vpShapes = panelVp.getShapesAndAttributes();
 
     if (vpShapes.count() == 0)
