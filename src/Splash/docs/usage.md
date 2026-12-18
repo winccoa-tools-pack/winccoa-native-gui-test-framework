@@ -36,6 +36,17 @@ current panel and creates or compares its VP reference during playback. The
 default name pattern uses `$testPath`, `$testName` and `$n`; other characters
 are normalized to underscores.
 
+For dynamic shape attributes, pass shape-specific exclusions to
+`assertCurrentPanelVP()`:
+
+```ctrl
+mapping ignored = makeMapping(
+  "PANEL_REF1.as_lineCount", makeDynString("text"));
+assertCurrentPanelVP("NewFile_vp1", "Verification point", 2.0, ignored);
+```
+
+Use `"*"` instead of a shape name to exclude an attribute from every shape.
+
 Optional `preProcessCommand` and `postProcessCommand` entries can run project
 tools around script saving. Each value must be a plain executable name resolved
 from a project `bin/` directory; Splash passes the temporary script path to the
