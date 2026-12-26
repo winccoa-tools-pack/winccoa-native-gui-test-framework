@@ -256,7 +256,7 @@ class OaGuiTest : OaTest
     if (rc != 0)
       captureFailure("assertEqual", note,
         makeMapping("current", valueToText(value),
-          "expected", valueToText(refValue)));
+        "expected", valueToText(refValue)));
 
     return rc;
   }
@@ -279,7 +279,7 @@ class OaGuiTest : OaTest
     if (rc != 0)
       captureFailure("assertNotEqual", note,
         makeMapping("current", valueToText(value),
-          "unexpected", valueToText(refValue)));
+        "unexpected", valueToText(refValue)));
 
     return rc;
   }
@@ -342,7 +342,7 @@ class OaGuiTest : OaTest
     if (rc != 0)
       captureFailure("assertGreater", note,
         makeMapping("current", valueToText(value),
-          "lowerBound", valueToText(lowerBound)));
+        "lowerBound", valueToText(lowerBound)));
 
     return rc;
   }
@@ -365,7 +365,7 @@ class OaGuiTest : OaTest
     if (rc != 0)
       captureFailure("assertLess", note,
         makeMapping("current", valueToText(value),
-          "upperBound", valueToText(upperBound)));
+        "upperBound", valueToText(upperBound)));
 
     return rc;
   }
@@ -460,7 +460,9 @@ class OaGuiTest : OaTest
     @param panel Live panel shape; resolve it first to wait for initialization.
     @param note Optional assertion note describing the checkpoint.
     @param timeout Maximum wait time per shape verification.
+    @param ignoredAttributes Shape names mapped to attributes to ignore.
     @return 0 if all visible shapes match, -1 on first mismatch.
+    @AIgeneratedHelpContent
   */
   protected int assertPanelVP(const string &vpId, const shape &panel,
     const string note = "", float timeout = 2.0,
@@ -494,7 +496,7 @@ class OaGuiTest : OaTest
 
     if (referenceShapeCount != currentShapeCount)
       this.abort(tr("The panel VP $1 does not contain the same number of " +
-          "visible shapes as the current panel!").subst(vpId));
+        "visible shapes as the current panel!").subst(vpId));
 
     for (uint index = 0; index < vpShapes.count(); index++)
     {
@@ -520,7 +522,9 @@ class OaGuiTest : OaTest
     @param vpId Identifier of the panel VP JSON file.
     @param note Optional assertion note for reporting.
     @param timeout Maximum wait time per shape verification.
+    @param ignoredAttributes Shape names mapped to attributes to ignore.
     @return 0 if all visible shapes match, -1 on mismatch.
+    @AIgeneratedHelpContent
   */
   public int assertCurrentPanelVP(const string &vpId,
     const string note = "",
@@ -765,8 +769,8 @@ class OaGuiTest : OaTest
       recorder.teachMode = teachMode;
 
       if (recorder.recordGuidedMacro(
-          macroName, libraryPath,
-          triggerAddress, "vision/tc_quide.pnl", guide, player))
+        macroName, libraryPath,
+        triggerAddress, "vision/tc_quide.pnl", guide, player))
       {
         throwError(makeError("", PRIO_SEVERE, ERR_CONTROL, 54, recorder.getErrorMessage()));
         return -1;
