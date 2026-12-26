@@ -34,15 +34,15 @@ class TstSplash : OaTest
     dyn_string commands = makeDynString("play", "pause", "resume", "record",
         "ready for play", "ready for recording");
     dyn_int states = makeDynInt((int)eSplash::play, (int)eSplash::pause,
-        (int)eSplash::record, (int)eSplash::record, (int)eSplash::play,
-        (int)eSplash::record);
+      (int)eSplash::record, (int)eSplash::record, (int)eSplash::play,
+      (int)eSplash::record);
 
     for (int index = 1; index <= dynlen(commands); index++)
     {
       this.assertEqual((int)Splash::getStateFromString(commands[index]),
         states[index], commands[index]);
       this.assertEqual((int)Splash::getStateFromString(
-          commands[index] + " panel testcase"),
+        commands[index] + " panel testcase"),
         states[index], commands[index] + " with payload");
     }
 
@@ -108,15 +108,15 @@ class TstSplash : OaTest
 
     this.assertEqual(count, 1, "Replace only the exact hotkey");
     this.assertTrue(generated.contains(
-        "assertCurrentPanelVP(\"vision_dpe_monitor_tc1_vp1\""),
+      "assertCurrentPanelVP(\"vision_dpe_monitor_tc1_vp1\""),
       "Generate a VP call with the default pattern");
     this.assertTrue(generated.contains(
-        "player.keyClick(\"\", KEY_F12, KEY_CONTROL);"),
+      "player.keyClick(\"\", KEY_F12, KEY_CONTROL);"),
       "Keep a key press with different modifiers");
     this.assertTrue(generated.contains("player.keyClick(\"\", KEY_F11, 0);"),
       "Keep a different key press");
     this.assertEqual(Splash::makeVpName("$testPath_$testName_vp$n",
-        "vision/dpe monitor", "tc 1", 2),
+      "vision/dpe monitor", "tc 1", 2),
       "vision_dpe_monitor_tc_1_vp2",
       "Normalize generated VP names");
     return 0;
