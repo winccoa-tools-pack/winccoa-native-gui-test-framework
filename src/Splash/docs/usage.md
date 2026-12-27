@@ -131,6 +131,7 @@ lists the test case, run ID, failure metadata and, when applicable, the VP files
 created or inspected during the test. Normal runs keep the existing
 `data/splash/captures/` and `data/splash/VPs/` behavior and do not overwrite
 reference files.
+
 ## Test guide panel
 
 `panels/vision/tc_quide.pnl` is a reusable guide panel for interactive GUI test
@@ -279,6 +280,7 @@ therefore accepts differences of up to 2 pixels for `size.*` and `position.*`
 attributes. Change the limit for all shapes with
 `GuiTestShape::setGeometryTolerance(pixels)`; `0` requires exact geometry and
 `GuiTestShape::getGeometryTolerance()` returns the current value.
+
 ## Touch input
 
 `SplashInputEventPlayer` offers `touchFrame`, `tapShape`, `doubleTapShape`,

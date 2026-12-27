@@ -117,7 +117,7 @@ When behavior or workflows change, update relevant docs in the same change:
   including CtrlPPCheck, Markdown footer validation, docs validation, and
   automated test execution where practical.
 - TODO: Migrate `devTools/ctlCoverageReport` from
-  https://github.com/siemens/CtrlppCheck/tree/main/devTools/ctlCoverageReport
+  <https://github.com/siemens/CtrlppCheck/tree/main/devTools/ctlCoverageReport>
   into a dedicated external repository, then integrate it in this repository
   to check CTL code coverage in local workflows and CI.
 - TODO: Add markdownlint to validate Markdown documentation style and
