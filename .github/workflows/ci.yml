@@ -118,7 +118,7 @@ jobs:
         uses: winccoa-tools-pack/github-actions-winccoa/actions/winccoa-ctrl-test-framework-runner@main
         with:
           winccoa-test-path: ${{ env.TEST_PROJECT_PATH }}
-          test-run-id: ${{ github.event_name == 'pull_request' && 'Regression-tests' || 'Splash-regression' }}
+          test-run-id: Regression-tests
           languages: ${{ env.LANGUAGES }}
           winccoa-version: ${{ env.WINCCOA_VERSION }}
           upload-artifacts: 'true'
