@@ -63,7 +63,9 @@ jobs:
           languages: |
             en_US.utf8
           fail-on-error: 'true'
-          package-version: '0.2.1'
+          package-version: '0.2.4'
+          changed-files-path: .artifacts/ctl-style-changed-files-splash
+          artifact-name: ctl-style-changed-files-splash
           report-format: sarif
           report-path: .artifacts/style-check-splash.sarif
           log-path: .artifacts/style-check-splash.log
@@ -84,7 +86,9 @@ jobs:
           # Fresh container each step: always register (StyleCheck is materialized
           # to a durable workspace path by the package).
           register-project: 'true'
-          package-version: '0.2.1'
+          package-version: '0.2.4'
+          changed-files-path: .artifacts/ctl-style-changed-files-tests
+          artifact-name: ctl-style-changed-files-tests
           report-format: sarif
           report-path: .artifacts/style-check-tests.sarif
           log-path: .artifacts/style-check-tests.log
