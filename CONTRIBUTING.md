@@ -21,6 +21,9 @@ Thank you for contributing to this repository.
 - When possible, update or add VP data and screenshots for changed behavior.
 - Pull requests are expected to pass the documentation warning gate without
   introducing new warnings compared to the base branch.
+- When changing README badges, open each badge image and its link in a browser.
+  Verify that the image loads and the link points to the intended workflow,
+  license, or published release.
 
 ## Commit and PR guidance
 
