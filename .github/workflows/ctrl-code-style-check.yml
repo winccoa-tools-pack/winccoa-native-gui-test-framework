@@ -216,8 +216,8 @@ jobs:
 
           github_output = pathlib.Path(os.environ["GITHUB_OUTPUT"])
           with github_output.open("a", encoding="utf-8") as output:
-              output.write(f"splash-count={counts[0]}\\n")
-              output.write(f"tests-count={counts[1]}\\n")
+              output.write(f"splash-count={counts[0]}\n")
+              output.write(f"tests-count={counts[1]}\n")
           print(f"PR-changed CTL findings: Splash={counts[0]} tests={counts[1]} total={sum(counts)}")
           PY
 
