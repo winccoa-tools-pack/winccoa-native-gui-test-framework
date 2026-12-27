@@ -25,6 +25,18 @@ Thank you for contributing to this repository.
   Verify that the image loads and the link points to the intended workflow,
   license, or published release.
 
+## Markdown validation
+
+Run the repository Markdown lint locally with the pinned CLI:
+
+```powershell
+npx --yes markdownlint-cli2@0.18.1
+npx --yes markdownlint-cli2@0.18.1 --fix
+```
+
+The check command reports exact file and line findings. The fix command applies
+safe formatting corrections before the check is run again.
+
 ## Commit and PR guidance
 
 - Use clear commit messages describing what and why.
