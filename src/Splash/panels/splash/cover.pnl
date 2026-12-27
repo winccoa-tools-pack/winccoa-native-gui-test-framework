@@ -42,7 +42,7 @@ LANG:10000 0
 string sModule = myModuleName();
 
 
-#uses "classes/splash/ErrorHdl/OaLogger"
+#uses \"classes/splash/ErrorHdl/OaLogger\"
 
 main()
 {
