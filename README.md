@@ -4,10 +4,8 @@
 
 <img src="src/Splash/docs/images/splash-logo.svg" alt="Splash native GUI test framework for WinCC OA" width="560">
 
-![Version](https://img.shields.io/github/v/release/winccoa-tools-pack/winccoa-native-gui-test-framework?label=version)
-![License](https://img.shields.io/github/license/winccoa-tools-pack/winccoa-native-gui-test-framework)
-[![Quality gate](https://github.com/winccoa-tools-pack/winccoa-native-gui-test-framework/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/winccoa-tools-pack/winccoa-native-gui-test-framework/actions/workflows/ci-cd.yml)
-[![Released](https://github.com/winccoa-tools-pack/winccoa-native-gui-test-framework/actions/workflows/release.yml/badge.svg)](https://github.com/winccoa-tools-pack/winccoa-native-gui-test-framework/actions/workflows/release.yml)
+[![License](https://img.shields.io/github/license/winccoa-tools-pack/winccoa-native-gui-test-framework)](LICENSE)
+[![CI](https://github.com/winccoa-tools-pack/winccoa-native-gui-test-framework/actions/workflows/ci.yml/badge.svg)](https://github.com/winccoa-tools-pack/winccoa-native-gui-test-framework/actions/workflows/ci.yml)
 
 </div>
 
