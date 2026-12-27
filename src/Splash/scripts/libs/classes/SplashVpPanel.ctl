@@ -5,6 +5,7 @@
   @AIgeneratedHelpContent
 */
 
+#uses "classes/splash/ErrorHdl/OaLogger"
 #uses "classes/SplashVp"
 #uses "classes/InputEventPlayer"
 #uses "oaGuiTestShapes"
@@ -55,7 +56,7 @@ class SplashVpPanel : SplashVp
   {
     if (keepArtifacts)
       return "splash/artifacts/" + artifactRunId + "/vps/panels/" +
-             this.id + ".json";
+        this.id + ".json";
 
     return "splash/VPs/panels/" + this.id + ".json";
   }
@@ -66,14 +67,23 @@ class SplashVpPanel : SplashVp
   */
   protected vector<shape> getPanelShapes()
   {
-    dyn_string dsShapes = getShapes(this.panel.moduleName,
-                                    this.panel.name(), "visible", TRUE);
     vector<shape> retShapes;
+
+    if (!this.panel)
+    {
+      OaLogger logger;
+      logger.severe(54, "The panel is not loaded or not defined", "\n\t" + strjoin(getStackTrace(), "\n\t"));
+      return retShapes;
+    }
+
+    dyn_string dsShapes = getShapes(this.panel.moduleName,
+        this.panel.name(), "visible", TRUE);
+
 
     for (int index = 1; index <= dynlen(dsShapes); index++)
     {
       const shape panelShape = getShape(this.panel.moduleName,
-                                        this.panel.name(), dsShapes[index]);
+          this.panel.name(), dsShapes[index]);
 
       retShapes.append(panelShape);
     }

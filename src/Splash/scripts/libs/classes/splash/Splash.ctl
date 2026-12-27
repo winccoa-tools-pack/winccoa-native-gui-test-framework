@@ -71,8 +71,8 @@ class Splash
   public static int initInterface()
   {
     if (!dpExists("_Splash") ||
-        !dpExists("_Splash.currentPanel") ||
-        !dpExists("_Splash.currentTestScript"))
+      !dpExists("_Splash.currentPanel") ||
+      !dpExists("_Splash.currentTestScript"))
       asciiImport("Splash.dpl");
   }
 
@@ -193,7 +193,7 @@ class Splash
     {
       setCommandOnDP(sCmdRec + " " + sPanelFile + " " + sTestCase + " " + sParams);
       logger.info(tr("Splash recording command submitted for $1")
-                  .subst(sTestCase));
+        .subst(sTestCase));
     }
   }
 
@@ -293,7 +293,7 @@ class Splash
     string sCmd = getPath(BIN_REL_PATH, sUi);
     mapping options = makeMapping("program", sCmd,  "arguments", dsParams/*,  "timeout", -1*/);
     logger.info(tr("Starting Splash playback UI for $1 on $2")
-                .subst(sTestCase, sPanelFile));
+      .subst(sTestCase, sPanelFile));
     system(options);
   }
 
@@ -305,7 +305,7 @@ class Splash
   {
     // wait, because for possible exit command
     dpSetWait("_Splash.command", sCommand,
-              "_Splash.response", "");
+      "_Splash.response", "");
   }
 
   /**
@@ -316,7 +316,7 @@ class Splash
   private static bool isSafeTestScriptPath(const string &path)
   {
     if (!path.startsWith("tests/") || !path.endsWith(".ctl") ||
-        path.contains("\\") || path.contains(":") || path.contains(".."))
+      path.contains("\\") || path.contains(":") || path.contains(".."))
       return false;
 
     dyn_string parts = strsplit(path, "/");
@@ -404,7 +404,7 @@ class Splash
 
       file f = fopen(sScriptFile, "r");
       logger.info(tr("Reading Splash startup parameters from $1")
-                  .subst(sScriptFile));
+        .subst(sScriptFile));
 
       fgets(sParams, 500, f);
       fclose(f);
@@ -498,10 +498,10 @@ class Splash
     @return Script text with the verification points.
   */
   public static string replaceHotKeyLines(const string &script, const string &hotKeyText,
-                                          int keyCode, int modifiers,
-                                          const string &vpNamePattern,
-                                          const string &testPath, const string &testName,
-                                          int &count)
+    int keyCode, int modifiers,
+    const string &vpNamePattern,
+    const string &testPath, const string &testName,
+    int &count)
   {
     count = 0;
 
@@ -545,7 +545,7 @@ class Splash
         const string vpId = makeVpName(vpNamePattern, testPath, testName, count);
 
         line = indent + "// verification point " + count + " (hotkey " + comment + ")\n" +
-               indent + "assertCurrentPanelVP(\"" + vpId + "\", \"Verification point " + count + "\");";
+          indent + "assertCurrentPanelVP(\"" + vpId + "\", \"Verification point " + count + "\");";
       }
 
       result += line;
@@ -570,7 +570,7 @@ class Splash
     @return VP identifier.
   */
   public static string makeVpName(const string &pattern, const string &testPath,
-                                  const string &testName, int n)
+    const string &testName, int n)
   {
     string name = pattern;
     strreplace(name, "$testPath", testPath);
@@ -583,7 +583,7 @@ class Splash
     {
       const int c = name[i];
       const bool valid = (c >= 48 && c <= 57) || (c >= 65 && c <= 90) ||
-                         (c >= 97 && c <= 122) || c == 95;
+        (c >= 97 && c <= 122) || c == 95;
 
       result += valid ? substr(name, i, 1) : "_";
     }
@@ -672,7 +672,7 @@ class Splash
     const string sPostProcess = readConfig(sCfgPostProcess);
 
     if (bPreProcessOk && sPostProcess != "" &&
-        runHook(sCfgPostProcess, sPostProcess, sScriptPath) == 0)
+      runHook(sCfgPostProcess, sPostProcess, sScriptPath) == 0)
     {
       formatScript(sScriptPath); // the hook might have changed the formatting
     }
@@ -692,8 +692,8 @@ class Splash
     @param bForce Returns true when an existing script may be overwritten.
   */
   private void resolveOutputPath(const string &sCommand, string &sFilename,
-                                 string &sOutputRelativePath, string &sParams,
-                                 bool &bForce)
+    string &sOutputRelativePath, string &sParams,
+    bool &bForce)
   {
     string sCurrentTestScript;
     mapping currentTestScript = makeMapping();
@@ -771,7 +771,7 @@ class Splash
     {
       OaLogger logger = OaLogger();
       logger.warning(tr("Rejected unsafe Splash output path: $1")
-                     .subst(sOutputRelativePath));
+        .subst(sOutputRelativePath));
       setCommandOnDP("error: invalid test script path");
       return false;
     }
@@ -782,7 +782,7 @@ class Splash
     {
       OaLogger logger = OaLogger();
       logger.warning(tr("Refusing to overwrite Splash test script: $1")
-                     .subst(sOutputPath));
+        .subst(sOutputPath));
       setCommandOnDP("error: test script exists; force is required");
       return false;
     }
@@ -876,7 +876,7 @@ class Splash
     if (!parseHotKey(sHotKey, keyCode, modifiers))
     {
       logger.warning(tr("Ignoring invalid Splash config entry $1 = '$2'")
-                     .subst(sCfgHotKey, sHotKey));
+        .subst(sCfgHotKey, sHotKey));
       return script;
     }
 
@@ -897,11 +897,11 @@ class Splash
 
     int count;
     const string sResult = replaceHotKeyLines(script, sHotKey, keyCode, modifiers,
-      readConfig(sCfgVpNamePattern, sDefaultVpNamePattern),
-      sTestPath, sTestName, count);
+        readConfig(sCfgVpNamePattern, sDefaultVpNamePattern),
+        sTestPath, sTestName, count);
 
     logger.info(tr("Splash replaced $1 key press(es) of the hotkey '$2' by panel verification points")
-                .subst(count, sHotKey));
+      .subst(count, sHotKey));
 
     return sResult;
   }
@@ -936,7 +936,7 @@ class Splash
     string sModified;
 
     if (runHook(sCfgPreProcess, sCommand, sTempScript) != 0 ||
-        !fileToString(sTempScript, sModified, "UTF-8") || sModified == "")
+      !fileToString(sTempScript, sModified, "UTF-8") || sModified == "")
     {
       logger.warning(tr("The Splash pre process command failed, the recorded script is saved unchanged"));
       bOk = false;
@@ -959,7 +959,7 @@ class Splash
     mkdir(PROJ_PATH + DATA_REL_PATH + "splash/tmp");
 
     return PROJ_PATH + DATA_REL_PATH + "splash/tmp/preProcess_" +
-           formatTime("%Y%m%d_%H%M%S", getCurrentTime()) + ".ctl";
+      formatTime("%Y%m%d_%H%M%S", getCurrentTime()) + ".ctl";
   }
 
   //------------------------------------------------------------------------------
@@ -1003,7 +1003,7 @@ class Splash
   {
     setCommandOnDP(sCmdFinished);
     dpSetWait("_Splash.currentPanel", "{}",
-              "_Splash.currentTestScript", "{}");
+      "_Splash.currentTestScript", "{}");
     delay(0, 200);
     exit(0); // TODO clarify, it might looks like a crash, exit() will be better
   }
@@ -1020,7 +1020,7 @@ class Splash
     string sValue;
 
     if (paCfgReadValue(getPath(CONFIG_REL_PATH, "config"), sCfgSection, sKey, sValue) != 0 ||
-        sValue == "")
+      sValue == "")
       return sDefault;
 
     return sValue;
@@ -1038,15 +1038,15 @@ class Splash
     @return 0 on success, otherwise -1; the reason is logged.
   */
   private static int runHook(const string &sConfigKey, const string &sCommand,
-                             const string &sScriptPath)
+    const string &sScriptPath)
   {
     OaLogger logger = OaLogger();
 
     if (sCommand.contains("/") || sCommand.contains("\\") ||
-        sCommand.contains("..") || sCommand.contains(":"))
+      sCommand.contains("..") || sCommand.contains(":"))
     {
       logger.warning(tr("Rejected unsafe Splash command name '$1' in $2, only plain file names from a bin directory are allowed")
-                     .subst(sCommand, sConfigKey));
+        .subst(sCommand, sConfigKey));
       return -1;
     }
 
@@ -1055,20 +1055,20 @@ class Splash
     if (sProgram == "")
     {
       logger.warning(tr("The Splash command '$1' of $2 was not found in a bin directory")
-                     .subst(sCommand, sConfigKey));
+        .subst(sCommand, sConfigKey));
       return -1;
     }
 
     string sStdOut, sStdErr;
     mapping options = makeMapping("program", sProgram,
-                                  "arguments", makeDynString(makeNativePath(sScriptPath)),
-                                  "timeout", 60000);
+        "arguments", makeDynString(makeNativePath(sScriptPath)),
+        "timeout", 60000);
     const int rc = system(options, sStdOut, sStdErr);
 
     if (rc != 0)
     {
       logger.warning(tr("The Splash command '$1' of $2 returned $3: $4")
-                     .subst(sCommand, sConfigKey, rc, sStdErr));
+        .subst(sCommand, sConfigKey, rc, sStdErr));
       return -1;
     }
 
@@ -1108,7 +1108,7 @@ class Splash
       return false;
 
     return keyExprToCode(substr(rest, prevComma + 1)) == keyCode &&
-           modifierExprToMask(substr(args, lastComma + 1)) == modifiers;
+      modifierExprToMask(substr(args, lastComma + 1)) == modifiers;
   }
 
   //------------------------------------------------------------------------------
