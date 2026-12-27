@@ -63,7 +63,7 @@ jobs:
           languages: |
             en_US.utf8
           fail-on-error: 'true'
-          package-version: '0.2.4'
+          package-version: '0.2.5'
           changed-files-path: .artifacts/ctl-style-changed-files-splash
           artifact-name: ctl-style-changed-files-splash
           report-format: sarif
@@ -86,7 +86,7 @@ jobs:
           # Fresh container each step: always register (StyleCheck is materialized
           # to a durable workspace path by the package).
           register-project: 'true'
-          package-version: '0.2.4'
+          package-version: '0.2.5'
           changed-files-path: .artifacts/ctl-style-changed-files-tests
           artifact-name: ctl-style-changed-files-tests
           report-format: sarif
@@ -157,10 +157,26 @@ jobs:
         if: always()
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
+            if [ -z "${{ steps.style-splash.outputs.report-path }}" ] || \
+               [ -z "${{ steps.style-tests.outputs.report-path }}" ]; then
+              echo "::error::CTL style check did not produce both SARIF reports (see log artifacts)."
+              exit 1
+            fi
+            if [ "${{ steps.report-splash.outcome }}" != "success" ] || \
+               [ "${{ steps.report-tests.outcome }}" != "success" ]; then
+              echo "::error::Could not evaluate CTL style findings for the PR."
+              exit 1
+            fi
             S="${{ steps.report-splash.outputs.finding-count }}"
             T="${{ steps.report-tests.outputs.finding-count }}"
-            S="${S:-0}"
-            T="${T:-0}"
+            for COUNT in "$S" "$T"; do
+              case "$COUNT" in
+                ''|*[!0-9]*)
+                  echo "::error::Invalid or missing CTL style finding count."
+                  exit 1
+                  ;;
+              esac
+            done
             FINDINGS=$((S + T))
             echo "Active findings Splash=${S} tests=${T} total=${FINDINGS}"
             if [ "$FINDINGS" -gt 0 ]; then
