@@ -113,6 +113,8 @@ jobs:
       - name: Run WinCC OA tests
         id: run-tests
         continue-on-error: true
+        env:
+          CTRL_COV_REPORT_STREAM: ${{ github.workspace }}/.artifacts/ctrl-coverage/CovRep_$DATE_ISO$_$FILE$_$MAN$.xml
         uses: winccoa-tools-pack/github-actions-winccoa/actions/winccoa-ctrl-test-framework-runner@main
         with:
           winccoa-test-path: ${{ env.TEST_PROJECT_PATH }}
@@ -141,6 +143,34 @@ jobs:
 
           echo "has-results=true" >> "$GITHUB_OUTPUT"
           echo "junit-file=${JUNIT_FILE}" >> "$GITHUB_OUTPUT"
+
+      - name: Generate CTRL coverage report
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p .artifacts/ctrl-coverage
+
+          npx --yes @winccoa-tools-pack/npm-winccoa-ctrl-coverage@0.1.4 \
+            "${GITHUB_WORKSPACE}/.artifacts/ctrl-coverage" \
+            --root "${GITHUB_WORKSPACE}" \
+            --include "src/Splash/**" \
+            --exclude "tests/**" \
+            --sources "src/Splash" \
+            --json "${GITHUB_WORKSPACE}/.artifacts/ctrl-coverage/coverage.json" \
+            --cobertura "${GITHUB_WORKSPACE}/.artifacts/ctrl-coverage/cobertura.xml" \
+            --markdown "${GITHUB_WORKSPACE}/.artifacts/ctrl-coverage/coverage.md"
+
+          cat "${GITHUB_WORKSPACE}/.artifacts/ctrl-coverage/coverage.md" >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Upload CTRL coverage artifacts
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ctrl-coverage
+          if-no-files-found: error
+          path: .artifacts/ctrl-coverage/
 
       - name: Publish JUnit Test Report
         if: ${{ always() && steps.junit-results.outputs.has-results == 'true' }}
