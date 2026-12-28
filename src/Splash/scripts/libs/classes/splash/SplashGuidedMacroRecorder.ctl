@@ -207,7 +207,6 @@ class SplashGuidedMacroRecorder
     @brief Interprets an explicit affirmative modal result.
     @param choice Numeric return values from the modal panel.
     @return TRUE only for the affirmative button.
-    @noExternalUse
     @AIgeneratedHelpContent
   */
   public static bool isAcceptedChoice(const dyn_float &choice)
@@ -220,7 +219,6 @@ class SplashGuidedMacroRecorder
     @param sessionAccepted Consent for this manager session.
     @param foreverAccepted Consent stored across sessions.
     @return TRUE when either explicit consent is present.
-    @noExternalUse
     @AIgeneratedHelpContent
   */
   public static bool isConsentAllowed(const bool sessionAccepted,
@@ -233,7 +231,6 @@ class SplashGuidedMacroRecorder
     @brief Checks whether a stored value grants consent under this policy.
     @param storedVersion Value read from GlobalStorage.
     @return TRUE only for the current consent policy version.
-    @noExternalUse
     @AIgeneratedHelpContent
   */
   public static bool isCurrentConsentVersion(const string &storedVersion)
@@ -245,7 +242,6 @@ class SplashGuidedMacroRecorder
     @brief Checks consent in a supplied GlobalStorage group.
     @param groupKey Storage group, normally only used by tests.
     @return TRUE when this policy version is stored.
-    @noExternalUse
     @AIgeneratedHelpContent
   */
   public static bool hasConsentStored(const string &groupKey)
@@ -259,7 +255,6 @@ class SplashGuidedMacroRecorder
     @param groupKey Storage group, normally only used by tests.
     @param accepted TRUE to store; FALSE to revoke.
     @return TRUE when the requested stored state is verified.
-    @noExternalUse
     @AIgeneratedHelpContent
   */
   public static bool setConsentStored(const string &groupKey,
