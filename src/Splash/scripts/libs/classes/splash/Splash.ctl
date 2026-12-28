@@ -16,6 +16,7 @@
 #uses "ascii"
 #uses "CtrlPv2Admin"
 #uses "classes/splash/ErrorHdl/OaLogger"
+#uses "classes/splash/SplashTeachMode"
 
 
 //--------------------------------------------------------------------------------
@@ -58,11 +59,17 @@ class Splash
   public static string sTestScriptPath; // = getPath(SCRIPTS_REL_PATH, "tests/splash"); will be set in constuctor to have option of creating folder
 
   /**
-    @brief Starts played tests in VP teach mode (-dbg splash.teachMode).
-    @details In teach mode the VP reference files are created or overwritten
-             instead of compared. Review the changed files before you accept them.
+    @brief Enables the legacy combined VP and macro teach mode.
+    @details Prefer teachVpReferences or teachInputMacros to enable only one
+             capability. This property keeps the old combined behavior.
   */
   public bool teachMode = false;
+
+  /** Enables creating or updating VP reference files during playback. */
+  public bool teachVpReferences = false;
+
+  /** Enables replacing an already loaded recorded macro. */
+  public bool teachInputMacros = false;
 
   /**
     @brief Initializes Splash datapoints when missing.
@@ -280,9 +287,8 @@ class Splash
     if (startParams == "")
       startParams = getParamsFromScript(sScriptFile);
 
-    // teach mode: VP reference files are created or overwritten while the test runs
-    if (teachMode)
-      startParams += " -dbg splash.teachMode";
+    startParams += SplashTeachMode::debugParameters(
+      teachMode, teachVpReferences, teachInputMacros);
 
     dyn_string dsParams = makeDynString("-s", sScriptFile, "-p", sPanelFile, "-PROJ", PROJ);
     dynAppend(dsParams, strsplit(startParams, " "));

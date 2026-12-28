@@ -18,6 +18,7 @@
 
 #uses "classes/splash/OaGuiTestScreenCapture"
 #uses "classes/splash/SplashGuidedMacroRecorder"
+#uses "classes/splash/SplashTeachMode"
 
 #uses "classes/splash/shapes/GuiTestShape"
 #uses "classes/SplashVp"
@@ -756,7 +757,9 @@ class OaGuiTest : OaTest
 
     libraryPath = PROJ_PATH + LIBS_REL_PATH + "macros.ctl";
 
-    const bool teachMode = !isFunctionDefined(macroName) || isDbgFlag("splash.teachMode");
+    const bool teachMode = !isFunctionDefined(macroName) ||
+      SplashTeachMode::inputMacroTeachEnabled(isDbgFlag("splash.teachMode"),
+        isDbgFlag("splash.teachInputMacros"));
 
     if (teachMode)
     {

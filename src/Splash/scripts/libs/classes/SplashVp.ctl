@@ -6,6 +6,7 @@
 
 
 #uses "classes/json/JsonFile"
+#uses "classes/splash/SplashTeachMode"
 #uses "oaGuiTestShapes"
 
 //--------------------------------------------------------------------------------
@@ -16,7 +17,8 @@
 class SplashVp
 {
 
-  public static bool teachMode = isDbgFlag("splash.teachMode");
+  public static bool teachMode = SplashTeachMode::vpUpdatesEnabled(
+    isDbgFlag("splash.teachMode"), isDbgFlag("splash.teachVpReferences"));
   public static bool keepArtifacts = isDbgFlag("splash.keepArtifacts");
   public static string artifactRunId = keepArtifacts ?
     formatTime("%Y%m%d_%H%M%S", getCurrentTime()) :
