@@ -138,8 +138,8 @@ workflow when needed; do not remove Splash's reusable recorder helper.
   retry around a refusal. Only the user may make that choice.
 - **Agree** applies only to the current UI-manager session. **Agree forever**
   stores consent for the current WinCC OA user through `GlobalStorage`.
-- Review stored consent with `SplashRecordingConsent::hasForeverConsent()` and
-  revoke it with `SplashRecordingConsent::revokeForeverConsent()`.
+- Review stored consent with `SplashGuidedMacroRecorder::hasForeverConsent()`
+  and revoke it with `SplashGuidedMacroRecorder::revokeForeverConsent()`.
 - Keep consent-flow storage tests isolated from the user's real global consent
   key. Never capture credentials, personal information, or secrets in a test.
 

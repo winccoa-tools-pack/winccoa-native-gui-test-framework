@@ -13,9 +13,9 @@ only to the current UI-manager session. Permanent consent is stored per
 WinCC OA user with `GlobalStorage`.
 
 Review the stored choice with
-`SplashRecordingConsent::hasForeverConsent()` and revoke it with
-`SplashRecordingConsent::revokeForeverConsent()` from a project CTRL script
-that loads `classes/splash/SplashRecordingConsent`. Revocation also clears the
+`SplashGuidedMacroRecorder::hasForeverConsent()` and revoke it with
+`SplashGuidedMacroRecorder::revokeForeverConsent()` from a project CTRL script
+that loads `classes/splash/SplashGuidedMacroRecorder`. Revocation also clears the
 current manager's session grant. Consent is versioned so a future policy change
 can require a new explicit decision.
 
