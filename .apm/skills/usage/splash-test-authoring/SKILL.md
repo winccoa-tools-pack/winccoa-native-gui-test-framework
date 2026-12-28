@@ -35,6 +35,26 @@ product-specific selectors in the framework.
   build, test run/suite, passed/failed/aborted counts, and whether the run used
   CLI, UI, or GEDI.
 
+## Teach Mode Capabilities
+
+Choose the teach capability that matches the authoring task:
+
+- Use `-dbg splash.teachVpReferences` to create or update visual-property
+  references without enabling input-macro replacement.
+- Use `-dbg splash.teachInputMacros` to record or replace input macros without
+  changing VP references. This can overwrite an existing loaded macro; enable
+  it only for an explicit recording or macro-update workflow.
+- Pass both flags when the task intentionally needs both capabilities.
+- The legacy `-dbg splash.teachMode` remains a compatibility alias that enables
+  both VP updates and macro teaching. Do not use it when only one capability is
+  intended.
+
+`Splash.startManager()` exposes the same choices through its
+`teachVpReferences` and `teachInputMacros` properties. Its existing `teachMode`
+property keeps the combined legacy behavior. After teaching VPs, review the
+changed reference files before accepting them; do not copy keep-artifacts output
+over committed references automatically.
+
 ## Keep-Artifacts Mode
 
 Use `-dbg splash.keepArtifacts` only when a run intentionally needs current
