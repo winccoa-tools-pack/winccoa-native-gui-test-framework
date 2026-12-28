@@ -50,12 +50,12 @@ class SplashGuidedMacroRecorder
 
   private static bool isConsentGranted()
   {
-    if (SplashGuidedMacroRecorder::sessionConsent)
+    if (sessionConsent)
       return TRUE;
 
-    if (SplashGuidedMacroRecorder::hasForeverConsent())
+    if (hasForeverConsent())
     {
-      SplashGuidedMacroRecorder::sessionConsent = TRUE;
+      sessionConsent = TRUE;
       return TRUE;
     }
 
@@ -148,7 +148,7 @@ class SplashGuidedMacroRecorder
   */
   public static bool requestConsent()
   {
-    if (SplashGuidedMacroRecorder::isConsentGranted())
+    if (isConsentGranted())
       return TRUE;
 
     dyn_float agreeChoice;
@@ -160,10 +160,10 @@ class SplashGuidedMacroRecorder
                                         "PERSONAL DATA, OR SECRETS."),
                                      tr("Agree"), tr("No")), agreeChoice, agreeReturn);
 
-    if (!SplashGuidedMacroRecorder::isAcceptedChoice(agreeChoice))
+    if (!isAcceptedChoice(agreeChoice))
       return FALSE;
 
-    SplashGuidedMacroRecorder::sessionConsent = TRUE;
+    sessionConsent = TRUE;
 
     dyn_float rememberChoice;
     dyn_string rememberReturn;
@@ -173,9 +173,8 @@ class SplashGuidedMacroRecorder
                                        tr("Agree forever"), tr("This session only")),
                                    rememberChoice, rememberReturn);
 
-    if (SplashGuidedMacroRecorder::isAcceptedChoice(rememberChoice) &&
-        !SplashGuidedMacroRecorder::setConsentStored(
-          SplashGuidedMacroRecorder::consentStorageGroup, TRUE))
+    if (isAcceptedChoice(rememberChoice) &&
+        !setConsentStored(consentStorageGroup, TRUE))
       throwError(makeError("", PRIO_WARNING, ERR_CONTROL, 0,
                            tr("Could not save permanent recording consent; consent applies " +
                               "to this session only.")));
@@ -190,8 +189,7 @@ class SplashGuidedMacroRecorder
   */
   public static bool hasForeverConsent()
   {
-    return SplashGuidedMacroRecorder::hasConsentStored(
-             SplashGuidedMacroRecorder::consentStorageGroup);
+    return hasConsentStored(consentStorageGroup);
   }
 
   /**
@@ -201,9 +199,8 @@ class SplashGuidedMacroRecorder
   */
   public static bool revokeForeverConsent()
   {
-    SplashGuidedMacroRecorder::sessionConsent = FALSE;
-    return SplashGuidedMacroRecorder::setConsentStored(
-             SplashGuidedMacroRecorder::consentStorageGroup, FALSE);
+    sessionConsent = FALSE;
+    return setConsentStored(consentStorageGroup, FALSE);
   }
 
   /**
@@ -241,7 +238,7 @@ class SplashGuidedMacroRecorder
   */
   public static bool isCurrentConsentVersion(const string &storedVersion)
   {
-    return storedVersion == SplashGuidedMacroRecorder::consentPolicyVersion;
+    return storedVersion == consentPolicyVersion;
   }
 
   /**
@@ -254,8 +251,7 @@ class SplashGuidedMacroRecorder
   public static bool hasConsentStored(const string &groupKey)
   {
     GlobalStorage storage = GlobalStorage(groupKey);
-    return SplashGuidedMacroRecorder::isCurrentConsentVersion(
-             storage.getValue(SplashGuidedMacroRecorder::consentKey, ""));
+    return isCurrentConsentVersion(storage.getValue(consentKey, ""));
   }
 
   /**
@@ -272,12 +268,11 @@ class SplashGuidedMacroRecorder
     GlobalStorage storage = GlobalStorage(groupKey);
 
     if (accepted)
-      storage.setValue(SplashGuidedMacroRecorder::consentKey,
-                       SplashGuidedMacroRecorder::consentPolicyVersion);
+      storage.setValue(consentKey, consentPolicyVersion);
     else
-      storage.removeKey(SplashGuidedMacroRecorder::consentKey);
+      storage.removeKey(consentKey);
 
-    return SplashGuidedMacroRecorder::hasConsentStored(groupKey) == accepted;
+    return hasConsentStored(groupKey) == accepted;
   }
 
   /**
@@ -345,7 +340,7 @@ class SplashGuidedMacroRecorder
       return -1;
     }
 
-    if (!SplashGuidedMacroRecorder::requestConsent())
+    if (!requestConsent())
     {
       this.errorMessage = tr("Recording canceled because consent was not granted.");
       return -1;
@@ -438,7 +433,7 @@ class SplashGuidedMacroRecorder
       return -1;
     }
 
-    if (!SplashGuidedMacroRecorder::requestConsent())
+    if (!requestConsent())
     {
       this.errorMessage = tr("Recording canceled because consent was not granted.");
       return -1;
