@@ -19,6 +19,9 @@ from CTL Doxygen comments; this README is the help **main page**.
 
 For a longer walkthrough, see [docs/usage.md](docs/usage.md).
 
+**ALL USER INPUT MAY BE RECORDED. DO NOT ENTER PASSWORDS, PERSONAL DATA, OR SECRETS.**
+Splash requires consent before recording; see [Recording safety](docs/usage.md#recording-safety).
+
 Splash GUI tests are based on the WinCC OA `OaTest` class and therefore follow the WinCC OA Test concept.
 
 Execution options:

@@ -128,6 +128,21 @@ Never launch the guide, start recording, or wait for user input as an automatic
 fallback in a finished unattended test. Re-record explicitly in an authoring
 workflow when needed; do not remove Splash's reusable recorder helper.
 
+## Recording Consent And Data Safety
+
+**ALL USER INPUT MAY BE RECORDED. DO NOT ENTER PASSWORDS, PERSONAL DATA, OR SECRETS.**
+
+- Wait for Splash's explicit consent prompt before recording. `No` or closing
+  the prompt cancels before input capture or macro-file creation.
+- Never preselect **Agree forever**, persist consent on the user's behalf, or
+  retry around a refusal. Only the user may make that choice.
+- **Agree** applies only to the current UI-manager session. **Agree forever**
+  stores consent for the current WinCC OA user through `GlobalStorage`.
+- Review stored consent with `SplashRecordingConsent::hasForeverConsent()` and
+  revoke it with `SplashRecordingConsent::revokeForeverConsent()`.
+- Keep consent-flow storage tests isolated from the user's real global consent
+  key. Never capture credentials, personal information, or secrets in a test.
+
 ---
 
 <center>Made with ❤️ for and by the WinCC OA community</center>

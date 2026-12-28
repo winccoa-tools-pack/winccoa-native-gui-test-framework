@@ -7,7 +7,7 @@
 
 #uses "classes/InputEventPlayer"
 #uses "classes/SplashInputEventPlayer"
-
+#uses "classes/splash/SplashRecordingConsent"
 /**
   @brief Coordinates input recording with the generic tc_quide panel.
   @details The caller starts recording before opening the UI interaction,
@@ -185,6 +185,12 @@ class SplashGuidedMacroRecorder
       return -1;
     }
 
+    if (!SplashRecordingConsent::requestConsent())
+    {
+      this.errorMessage = tr("Recording canceled because consent was not granted.");
+      return -1;
+    }
+
     const string tempDir = PROJ_PATH + "data/tmp";
 
     if (!isdir(tempDir))
@@ -269,6 +275,12 @@ class SplashGuidedMacroRecorder
     if (pollIntervalMs <= 0)
     {
       this.errorMessage = "The recording poll interval must be positive.";
+      return -1;
+    }
+
+    if (!SplashRecordingConsent::requestConsent())
+    {
+      this.errorMessage = tr("Recording canceled because consent was not granted.");
       return -1;
     }
 
