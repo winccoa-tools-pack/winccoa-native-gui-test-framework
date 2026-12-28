@@ -18,6 +18,7 @@
 
 #uses "classes/splash/OaGuiTestScreenCapture"
 #uses "classes/splash/SplashGuidedMacroRecorder"
+#uses "classes/splash/SplashTeachMode"
 
 #uses "classes/splash/shapes/GuiTestShape"
 #uses "classes/SplashVp"
@@ -101,7 +102,7 @@ class OaGuiTest : OaTest
       tcRelDir += "/" + testCaseId;
 
     const bool keepArtifacts = isDbgFlag("splash.keepArtifacts") ||
-      OaGuiTestScreenCapture::keepArtifacts;
+                               OaGuiTestScreenCapture::keepArtifacts;
 
     if (keepArtifacts)
     {
@@ -170,8 +171,8 @@ class OaGuiTest : OaTest
     @AIgeneratedHelpContent
   */
   protected void captureFailure(const string &kind, const string &note,
-    const mapping &extra,
-    const string name = "")
+                                const mapping &extra,
+                                const string name = "")
   {
     try
     {
@@ -186,7 +187,7 @@ class OaGuiTest : OaTest
       meta["kind"] = kind;
       meta["note"] = note;
       meta["script"] = rootTestFileName.startsWith("Script: ") ?
-        substr(rootTestFileName, 8) : rootTestFileName;
+                       substr(rootTestFileName, 8) : rootTestFileName;
       meta["time"] = formatTime("%Y.%m.%d %H:%M:%S", getCurrentTime());
       meta["language"] = getLocale(getActiveLang());
       meta["winccoaVersion"] = VERSION_NUMERIC;
@@ -195,7 +196,7 @@ class OaGuiTest : OaTest
 
       if (capture.hasPanel())
         meta["panel"] = capture.currentPanel.moduleName() + "." +
-          capture.currentPanel.name();
+                        capture.currentPanel.name();
       else
         meta["panel"] = "";
 
@@ -206,9 +207,9 @@ class OaGuiTest : OaTest
       if (!currentVpId.isEmpty())
       {
         manifest["vpFiles"] = makeDynString(
-            "data/splash/artifacts/" +
-            OaGuiTestScreenCapture::getArtifactRunId() +
-            "/" + currentVpId + ".json");
+                                "data/splash/artifacts/" +
+                                OaGuiTestScreenCapture::getArtifactRunId() +
+                                "/" + currentVpId + ".json");
       }
 
       capture.writeManifest(manifest);
@@ -249,14 +250,14 @@ class OaGuiTest : OaTest
     @AIgeneratedHelpContent
   */
   protected int assertEqual(const anytype &value, const anytype &refValue,
-    const string note = "")
+                            const string note = "")
   {
     const int rc = OaTest::assertEqual(value, refValue, note);
 
     if (rc != 0)
       captureFailure("assertEqual", note,
-        makeMapping("current", valueToText(value),
-        "expected", valueToText(refValue)));
+                     makeMapping("current", valueToText(value),
+                                 "expected", valueToText(refValue)));
 
     return rc;
   }
@@ -272,14 +273,14 @@ class OaGuiTest : OaTest
     @AIgeneratedHelpContent
   */
   protected int assertNotEqual(const anytype &value, const anytype &refValue,
-    const string note = "")
+                               const string note = "")
   {
     const int rc = OaTest::assertNotEqual(value, refValue, note);
 
     if (rc != 0)
       captureFailure("assertNotEqual", note,
-        makeMapping("current", valueToText(value),
-        "unexpected", valueToText(refValue)));
+                     makeMapping("current", valueToText(value),
+                                 "unexpected", valueToText(refValue)));
 
     return rc;
   }
@@ -299,7 +300,7 @@ class OaGuiTest : OaTest
 
     if (rc != 0)
       captureFailure("assertTrue", note,
-        makeMapping("current", valueToText(condition)));
+                     makeMapping("current", valueToText(condition)));
 
     return rc;
   }
@@ -319,7 +320,7 @@ class OaGuiTest : OaTest
 
     if (rc != 0)
       captureFailure("assertFalse", note,
-        makeMapping("current", valueToText(condition)));
+                     makeMapping("current", valueToText(condition)));
 
     return rc;
   }
@@ -335,14 +336,14 @@ class OaGuiTest : OaTest
     @AIgeneratedHelpContent
   */
   protected int assertGreater(const anytype &value, const anytype &lowerBound,
-    const string note = "")
+                              const string note = "")
   {
     const int rc = OaTest::assertGreater(value, lowerBound, note);
 
     if (rc != 0)
       captureFailure("assertGreater", note,
-        makeMapping("current", valueToText(value),
-        "lowerBound", valueToText(lowerBound)));
+                     makeMapping("current", valueToText(value),
+                                 "lowerBound", valueToText(lowerBound)));
 
     return rc;
   }
@@ -358,14 +359,14 @@ class OaGuiTest : OaTest
     @AIgeneratedHelpContent
   */
   protected int assertLess(const anytype &value, const anytype &upperBound,
-    const string note = "")
+                           const string note = "")
   {
     const int rc = OaTest::assertLess(value, upperBound, note);
 
     if (rc != 0)
       captureFailure("assertLess", note,
-        makeMapping("current", valueToText(value),
-        "upperBound", valueToText(upperBound)));
+                     makeMapping("current", valueToText(value),
+                                 "upperBound", valueToText(upperBound)));
 
     return rc;
   }
@@ -465,8 +466,8 @@ class OaGuiTest : OaTest
     @AIgeneratedHelpContent
   */
   protected int assertPanelVP(const string &vpId, const shape &panel,
-    const string note = "", float timeout = 2.0,
-    const mapping ignoredAttributes = makeMapping())
+                              const string note = "", float timeout = 2.0,
+                              const mapping ignoredAttributes = makeMapping())
   {
     if (OaGuiTestScreenCapture::keepArtifacts)
       currentVpId = "vps/panels/" + vpPrefix + vpId;
@@ -496,7 +497,7 @@ class OaGuiTest : OaTest
 
     if (referenceShapeCount != currentShapeCount)
       this.abort(tr("The panel VP $1 does not contain the same number of " +
-        "visible shapes as the current panel!").subst(vpId));
+                    "visible shapes as the current panel!").subst(vpId));
 
     for (uint index = 0; index < vpShapes.count(); index++)
     {
@@ -527,9 +528,9 @@ class OaGuiTest : OaTest
     @AIgeneratedHelpContent
   */
   public int assertCurrentPanelVP(const string &vpId,
-    const string note = "",
-    float timeout = 2.0,
-    const mapping ignoredAttributes = makeMapping())
+                                  const string note = "",
+                                  float timeout = 2.0,
+                                  const mapping ignoredAttributes = makeMapping())
   {
     shape panel = player.getCurrentPanel();
 
@@ -557,7 +558,7 @@ class OaGuiTest : OaTest
     for (int i = 1; i <= dynlen(modules); i++)
     {
       if (!patternMatch("Vision_1", modules[i]) &&
-        !patternMatch("WinCC_OA_1", modules[i]))
+          !patternMatch("WinCC_OA_1", modules[i]))
         continue;
 
       const string panelName = rootPanel(modules[i]);
@@ -646,8 +647,8 @@ class OaGuiTest : OaTest
     else
     {
       captureFailure("assertAttributes", note,
-        makeMapping("vp", currentVpId, "shape", shapeName,
-          "mismatches", fails), "latest-failed");
+                     makeMapping("vp", currentVpId, "shape", shapeName,
+                                 "mismatches", fails), "latest-failed");
       testShape.showAttention("FAIL");
 
       this.tcData.setCurrentValue(jsonEncode(testShape.getCurrentAttributes(), /*compactMode*/ false));
@@ -756,7 +757,9 @@ class OaGuiTest : OaTest
 
     libraryPath = PROJ_PATH + LIBS_REL_PATH + "macros.ctl";
 
-    const bool teachMode = !isFunctionDefined(macroName) || isDbgFlag("splash.teachMode");
+    const bool teachMode = !isFunctionDefined(macroName) ||
+                           SplashTeachMode::inputMacroTeachEnabled(isDbgFlag("splash.teachMode"),
+                             isDbgFlag("splash.teachInputMacros"));
 
     if (teachMode)
     {
@@ -769,8 +772,8 @@ class OaGuiTest : OaTest
       recorder.teachMode = teachMode;
 
       if (recorder.recordGuidedMacro(
-        macroName, libraryPath,
-        triggerAddress, "vision/tc_quide.pnl", guide, player))
+            macroName, libraryPath,
+            triggerAddress, "vision/tc_quide.pnl", guide, player))
       {
         throwError(makeError("", PRIO_SEVERE, ERR_CONTROL, 54, recorder.getErrorMessage()));
         return -1;
