@@ -34,6 +34,24 @@ can require a new explicit decision.
 | Command line | Repeatable local runs without the IDE UI |
 | TestFramework / CI | Automated gates and release validation |
 
+## Independent teach capabilities
+
+VP reference updates and input-macro recording can be enabled independently
+when launching a UI manager:
+
+```text
+-dbg splash.teachVpReferences
+-dbg splash.teachInputMacros
+```
+
+The first flag creates or updates visual-property reference files without
+enabling replacement of loaded input macros. The second enables replacing
+loaded macros without changing VP references. If both are required, pass both
+flags. The legacy `-dbg splash.teachMode` remains supported and enables both
+capabilities. `Splash.startManager()` exposes the same choices through its
+`teachVpReferences` and `teachInputMacros` properties; its existing
+`teachMode` property retains the combined legacy behavior.
+
 ## Recording verification points
 
 Configure a hotkey in the project config section

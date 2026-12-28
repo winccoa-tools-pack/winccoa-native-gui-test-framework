@@ -22,6 +22,10 @@ For a longer walkthrough, see [docs/usage.md](docs/usage.md).
 **ALL USER INPUT MAY BE RECORDED. DO NOT ENTER PASSWORDS, PERSONAL DATA, OR SECRETS.**
 Splash requires consent before recording; see [Recording safety](docs/usage.md#recording-safety).
 
+VP reference teaching and input-macro teaching can be enabled independently.
+The legacy `splash.teachMode` flag continues to enable both; see
+[Independent teach capabilities](docs/usage.md#independent-teach-capabilities).
+
 Splash GUI tests are based on the WinCC OA `OaTest` class and therefore follow the WinCC OA Test concept.
 
 Execution options:

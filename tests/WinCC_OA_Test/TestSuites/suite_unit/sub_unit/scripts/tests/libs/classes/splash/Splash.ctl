@@ -11,6 +11,7 @@
 #uses "classes/splash/Splash"
 #uses "classes/splash/SplashFileWatcherPath"
 #uses "classes/splash/SplashGuidedMacroRecorder"
+#uses "classes/splash/SplashTeachMode"
 
 /**
   @brief Global expected by Splash::getStateFromString; no callbacks enabled.
@@ -95,6 +96,40 @@ class TstSplash : OaTest
                     "Revoke forever consent");
     this.assertFalse(SplashGuidedMacroRecorder::hasConsentStored(groupKey),
                      "Revoked consent is no longer stored");
+    return 0;
+  }
+
+  /**
+    @test Resolve legacy and independent VP/macro teach settings.
+    @AIgeneratedHelpContent
+  */
+  public int testIndependentTeachModes()
+  {
+    this.assertFalse(SplashTeachMode::vpUpdatesEnabled(FALSE, FALSE),
+                     "VP updates off by default");
+    this.assertTrue(SplashTeachMode::vpUpdatesEnabled(FALSE, TRUE),
+                    "VP-only teach mode");
+    this.assertTrue(SplashTeachMode::vpUpdatesEnabled(TRUE, FALSE),
+                    "Legacy mode enables VP updates");
+
+    this.assertFalse(SplashTeachMode::inputMacroTeachEnabled(FALSE, FALSE),
+                     "Macro replacement off by default");
+    this.assertTrue(SplashTeachMode::inputMacroTeachEnabled(FALSE, TRUE),
+                    "Macro-only teach mode");
+    this.assertTrue(SplashTeachMode::inputMacroTeachEnabled(TRUE, FALSE),
+                    "Legacy mode enables macro teaching");
+
+    this.assertEqual(SplashTeachMode::debugParameters(FALSE, FALSE, FALSE),
+                     "", "No teach flags by default");
+    this.assertEqual(SplashTeachMode::debugParameters(FALSE, TRUE, FALSE),
+                     " -dbg splash.teachVpReferences", "VP-only flag");
+    this.assertEqual(SplashTeachMode::debugParameters(FALSE, FALSE, TRUE),
+                     " -dbg splash.teachInputMacros", "Macro-only flag");
+    this.assertEqual(SplashTeachMode::debugParameters(FALSE, TRUE, TRUE),
+                     " -dbg splash.teachVpReferences" +
+                     " -dbg splash.teachInputMacros", "Both new flags");
+    this.assertEqual(SplashTeachMode::debugParameters(TRUE, TRUE, TRUE),
+                     " -dbg splash.teachMode", "Legacy combined flag");
     return 0;
   }
 
