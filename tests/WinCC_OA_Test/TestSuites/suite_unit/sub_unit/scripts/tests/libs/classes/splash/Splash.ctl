@@ -10,6 +10,7 @@
 #uses "classes/SplashVpPanel"
 #uses "classes/splash/Splash"
 #uses "classes/splash/SplashFileWatcherPath"
+#uses "classes/splash/SplashGuidedMacroRecorder"
 #uses "classes/splash/SplashTeachMode"
 
 /**
@@ -47,6 +48,54 @@ class TstSplash : OaTest
                        states[index], commands[index] + " with payload");
     }
 
+    return 0;
+  }
+
+  /**
+    @test Require an explicit affirmative choice and distinguish session consent.
+    @AIgeneratedHelpContent
+  */
+  public int testRecordingConsentChoices()
+  {
+    dyn_float noChoice = makeDynFloat(0);
+    dyn_float agreeChoice = makeDynFloat(1);
+    dyn_float closedChoice;
+
+    this.assertFalse(SplashGuidedMacroRecorder::isAcceptedChoice(noChoice),
+                     "No rejects recording");
+    this.assertFalse(SplashGuidedMacroRecorder::isAcceptedChoice(closedChoice),
+                     "Closing the prompt rejects recording");
+    this.assertTrue(SplashGuidedMacroRecorder::isAcceptedChoice(agreeChoice),
+                    "Agree accepts this session");
+    this.assertFalse(SplashGuidedMacroRecorder::isConsentAllowed(FALSE, FALSE),
+                     "No consent blocks recording");
+    this.assertTrue(SplashGuidedMacroRecorder::isConsentAllowed(TRUE, FALSE),
+                    "Session consent permits recording");
+    this.assertTrue(SplashGuidedMacroRecorder::isConsentAllowed(FALSE, TRUE),
+                    "Remembered consent permits recording");
+    return 0;
+  }
+
+  /**
+    @test Persist, recognize, version-check and revoke forever consent.
+    @AIgeneratedHelpContent
+  */
+  public int testForeverConsentStorage()
+  {
+    const string groupKey = "SplashRecordingConsentUnitTest";
+    SplashGuidedMacroRecorder::setConsentStored(groupKey, FALSE);
+    this.assertFalse(SplashGuidedMacroRecorder::hasConsentStored(groupKey),
+                     "No stored consent initially");
+    this.assertTrue(SplashGuidedMacroRecorder::setConsentStored(groupKey, TRUE),
+                    "Persist forever consent");
+    this.assertTrue(SplashGuidedMacroRecorder::hasConsentStored(groupKey),
+                    "Remembered consent is recognized");
+    this.assertFalse(SplashGuidedMacroRecorder::isCurrentConsentVersion("0"),
+                     "Stale consent policy requires renewed consent");
+    this.assertTrue(SplashGuidedMacroRecorder::setConsentStored(groupKey, FALSE),
+                    "Revoke forever consent");
+    this.assertFalse(SplashGuidedMacroRecorder::hasConsentStored(groupKey),
+                     "Revoked consent is no longer stored");
     return 0;
   }
 

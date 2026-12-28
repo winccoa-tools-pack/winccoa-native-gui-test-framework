@@ -2,6 +2,23 @@
 
 Splash GUI tests follow the WinCC OA `OaTest` concept.
 
+## Recording safety
+
+**ALL USER INPUT MAY BE RECORDED. DO NOT ENTER PASSWORDS, PERSONAL DATA, OR SECRETS.**
+
+Before recording, Splash requires an explicit **Agree** choice. **No** or
+closing the prompt cancels recording before the temporary macro file is
+created. A second prompt offers **Agree forever**; otherwise consent applies
+only to the current UI-manager session. Permanent consent is stored per
+WinCC OA user with `GlobalStorage`.
+
+Review the stored choice with
+`SplashGuidedMacroRecorder::hasForeverConsent()` and revoke it with
+`SplashGuidedMacroRecorder::revokeForeverConsent()` from a project CTRL script
+that loads `classes/splash/SplashGuidedMacroRecorder`. Revocation also clears the
+current manager's session grant. Consent is versioned so a future policy change
+can require a new explicit decision.
+
 ## Typical workflow
 
 1. Record macros and verification points against native panels (`.pnl` / `.xml`).

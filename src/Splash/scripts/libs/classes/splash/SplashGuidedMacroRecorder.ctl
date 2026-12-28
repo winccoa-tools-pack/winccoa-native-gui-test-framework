@@ -7,7 +7,7 @@
 
 #uses "classes/InputEventPlayer"
 #uses "classes/SplashInputEventPlayer"
-
+#uses "classes/globalStorage/GlobalStorage"
 /**
   @brief Coordinates input recording with the generic tc_quide panel.
   @details The caller starts recording before opening the UI interaction,
@@ -25,6 +25,9 @@ class SplashGuidedMacroRecorder
   */
   public bool teachMode;
 
+  /** Consent granted for this UI-manager session only. */
+  public static bool sessionConsent = FALSE;
+
 //@protected members
   /** Whether the guide has sent its stop command. */
   protected bool recordingStopped;
@@ -40,6 +43,24 @@ class SplashGuidedMacroRecorder
   protected string errorMessage;
 
 //@private members
+
+  private static string consentStorageGroup = "winccoa-tools-pack.Splash";
+  private static string consentKey = "recordingConsentVersion";
+  private static string consentPolicyVersion = "1";
+
+  private static bool isConsentGranted()
+  {
+    if (sessionConsent)
+      return TRUE;
+
+    if (hasForeverConsent())
+    {
+      sessionConsent = TRUE;
+      return TRUE;
+    }
+
+    return FALSE;
+  }
 
 //@protected functions
 
@@ -121,6 +142,135 @@ class SplashGuidedMacroRecorder
 //@public functions
 
   /**
+    @brief Requires explicit user consent before capturing input.
+    @return TRUE when consent is granted for this or future sessions.
+    @AIgeneratedHelpContent
+  */
+  public static bool requestConsent()
+  {
+    if (isConsentGranted())
+      return TRUE;
+
+    dyn_float agreeChoice;
+    dyn_string agreeReturn;
+    ChildPanelOnCentralModalReturn("vision/MessageWarning2",
+                                   tr("Recording consent required"),
+                                   makeDynString(
+                                     tr("ALL USER INPUT MAY BE RECORDED. DO NOT ENTER PASSWORDS, " +
+                                        "PERSONAL DATA, OR SECRETS."),
+                                     tr("Agree"), tr("No")), agreeChoice, agreeReturn);
+
+    if (!isAcceptedChoice(agreeChoice))
+      return FALSE;
+
+    sessionConsent = TRUE;
+
+    dyn_float rememberChoice;
+    dyn_string rememberReturn;
+    ChildPanelOnCentralModalReturn("vision/MessageWarning2",
+                                   tr("Remember recording consent?"),
+                                   makeDynString(tr("Remember your agreement for future recording sessions?"),
+                                       tr("Agree forever"), tr("This session only")),
+                                   rememberChoice, rememberReturn);
+
+    if (isAcceptedChoice(rememberChoice) &&
+        !setConsentStored(consentStorageGroup, TRUE))
+      throwError(makeError("", PRIO_WARNING, ERR_CONTROL, 0,
+                           tr("Could not save permanent recording consent; consent applies " +
+                              "to this session only.")));
+
+    return TRUE;
+  }
+
+  /**
+    @brief Reports whether this user has permanently accepted recording.
+    @return TRUE when the current consent policy version is stored.
+    @AIgeneratedHelpContent
+  */
+  public static bool hasForeverConsent()
+  {
+    return hasConsentStored(consentStorageGroup);
+  }
+
+  /**
+    @brief Revokes permanent consent and the current manager's session grant.
+    @return TRUE when the stored consent was removed.
+    @AIgeneratedHelpContent
+  */
+  public static bool revokeForeverConsent()
+  {
+    sessionConsent = FALSE;
+    return setConsentStored(consentStorageGroup, FALSE);
+  }
+
+  /**
+    @brief Interprets an explicit affirmative modal result.
+    @param choice Numeric return values from the modal panel.
+    @return TRUE only for the affirmative button.
+    @AIgeneratedHelpContent
+  */
+  public static bool isAcceptedChoice(const dyn_float &choice)
+  {
+    return dynlen(choice) > 0 && choice[1] == 1;
+  }
+
+  /**
+    @brief Resolves session or persistent consent to recording permission.
+    @param sessionAccepted Consent for this manager session.
+    @param foreverAccepted Consent stored across sessions.
+    @return TRUE when either explicit consent is present.
+    @AIgeneratedHelpContent
+  */
+  public static bool isConsentAllowed(const bool sessionAccepted,
+                                      const bool foreverAccepted)
+  {
+    return sessionAccepted || foreverAccepted;
+  }
+
+  /**
+    @brief Checks whether a stored value grants consent under this policy.
+    @param storedVersion Value read from GlobalStorage.
+    @return TRUE only for the current consent policy version.
+    @AIgeneratedHelpContent
+  */
+  public static bool isCurrentConsentVersion(const string &storedVersion)
+  {
+    return storedVersion == consentPolicyVersion;
+  }
+
+  /**
+    @brief Checks consent in a supplied GlobalStorage group.
+    @param groupKey Storage group, normally only used by tests.
+    @return TRUE when this policy version is stored.
+    @AIgeneratedHelpContent
+  */
+  public static bool hasConsentStored(const string &groupKey)
+  {
+    GlobalStorage storage = GlobalStorage(groupKey);
+    return isCurrentConsentVersion(storage.getValue(consentKey, ""));
+  }
+
+  /**
+    @brief Stores or revokes consent in a supplied GlobalStorage group.
+    @param groupKey Storage group, normally only used by tests.
+    @param accepted TRUE to store; FALSE to revoke.
+    @return TRUE when the requested stored state is verified.
+    @AIgeneratedHelpContent
+  */
+  public static bool setConsentStored(const string &groupKey,
+                                      const bool accepted)
+  {
+    GlobalStorage storage = GlobalStorage(groupKey);
+
+    if (accepted)
+      storage.setValue(consentKey, consentPolicyVersion);
+    else
+      storage.removeKey(consentKey);
+
+    return hasConsentStored(groupKey) == accepted;
+  }
+
+  /**
     @brief Starts input recording and subscribes to the guide stop command.
     @param outputRelativePath Temporary file path under data/tmp.
     @param macroName Function name to write into the target library.
@@ -182,6 +332,12 @@ class SplashGuidedMacroRecorder
     if (inputRecorderIsRecording())
     {
       this.errorMessage = "The input event recorder is already active.";
+      return -1;
+    }
+
+    if (!requestConsent())
+    {
+      this.errorMessage = tr("Recording canceled because consent was not granted.");
       return -1;
     }
 
@@ -269,6 +425,12 @@ class SplashGuidedMacroRecorder
     if (pollIntervalMs <= 0)
     {
       this.errorMessage = "The recording poll interval must be positive.";
+      return -1;
+    }
+
+    if (!requestConsent())
+    {
+      this.errorMessage = tr("Recording canceled because consent was not granted.");
       return -1;
     }
 
