@@ -18,11 +18,11 @@ class SplashVp
 {
 
   public static bool teachMode = SplashTeachMode::vpUpdatesEnabled(
-    isDbgFlag("splash.teachMode"), isDbgFlag("splash.teachVpReferences"));
+                                   isDbgFlag("splash.teachMode"), isDbgFlag("splash.teachVpReferences"));
   public static bool keepArtifacts = isDbgFlag("splash.keepArtifacts");
   public static string artifactRunId = keepArtifacts ?
-    formatTime("%Y%m%d_%H%M%S", getCurrentTime()) :
-    "";
+                                       formatTime("%Y%m%d_%H%M%S", getCurrentTime()) :
+                                       "";
 
   //------------------------------------------------------------------------------
   /**
@@ -31,7 +31,7 @@ class SplashVp
     @param runId Optional run directory name.
   */
   public static void setArtifactMode(const bool enabled,
-    const string runId = "")
+                                     const string runId = "")
   {
     keepArtifacts = enabled;
 
@@ -179,8 +179,8 @@ class SplashVp
     @param attributes Shape attribute mapping modified in place.
   */
   public static mapping applyIgnoredAttributes(const mapping &attributes,
-    const string &shapeName,
-    const mapping &ignored)
+      const string &shapeName,
+      const mapping &ignored)
   {
     mapping result = attributes;
     dyn_string excludedShapes;
@@ -206,10 +206,10 @@ class SplashVp
     @brief Applies shape-specific ignored attributes to an instance attribute mapping.
   */
   protected void filterIgnoredAttributes(const string &shapeName,
-    mapping &attributes)
+                                         mapping &attributes)
   {
     attributes = applyIgnoredAttributes(attributes, shapeName,
-        ignoredAttributes);
+                                        ignoredAttributes);
   }
 
   //------------------------------------------------------------------------------
@@ -243,7 +243,7 @@ class SplashVp
   {
     if (keepArtifacts)
       return "splash/artifacts/" + artifactRunId + "/vps/" +
-        this.id + ".json";
+             this.id + ".json";
 
     return "splash/VPs/" + this.id + ".json";
   }

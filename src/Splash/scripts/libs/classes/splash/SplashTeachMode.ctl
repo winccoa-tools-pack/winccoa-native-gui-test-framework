@@ -34,7 +34,7 @@ class SplashTeachMode
     @AIgeneratedHelpContent
   */
   public static bool inputMacroTeachEnabled(const bool legacyMode,
-                                            const bool macroMode)
+      const bool macroMode)
   {
     return legacyMode || macroMode;
   }
@@ -48,7 +48,7 @@ class SplashTeachMode
     @AIgeneratedHelpContent
   */
   public static string debugParameters(const bool legacyMode,
-    const bool vpMode, const bool macroMode)
+                                       const bool vpMode, const bool macroMode)
   {
     if (legacyMode)
       return " -dbg splash.teachMode";
