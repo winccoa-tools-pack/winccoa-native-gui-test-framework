@@ -327,6 +327,21 @@ Verification points compare only the attributes stored in the VP. Extra
 attributes are ignored, attributes that a wrapper no longer returns fail the
 comparison, so teach the VPs again after changing a wrapper.
 
+The project copy takes precedence over the Splash subproject copy when both
+files have the same relative path. Keep the end-class filename and class name
+(`GuiTestXxx`) unchanged, derive it from its matching `GuiTestXxxBase`, and
+forward the shape constructor. `getTestObject()` continues to construct that
+end class. If the project has no copy, Splash uses its shipped end class with
+the Base mapping unchanged.
+
+If an override throws while returning its mapping, `assertAttributes()` turns
+the exception into a shape validation failure and adds a wrapper-hook message
+to the mismatch list; it does not leave CTRL error conversion enabled. A
+reference to an attribute missing from the returned mapping is reported as a
+normal attribute mismatch. Invalid CTRL syntax or an invalid constructor fails
+when the manager loads the project hook, so fix that compile error rather than
+expecting runtime fallback to the shipped class.
+
 ### Geometry tolerance
 
 Auto-sized labels get a slightly different width per platform. `assertAttributes()`

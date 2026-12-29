@@ -44,7 +44,8 @@ class GuiTestShape
     @brief Checks whether current shape attributes match reference attributes.
     @param referenceAttributes Expected shape attributes.
     @param fails Collected mismatch messages.
-    @return 0 when all attributes match, otherwise -1.
+    @return 0 when all attributes match, otherwise -1. Exceptions from a
+      project-overridden getCurrentAttributes() are reported in fails.
   */
   public int assertAttributes(const mapping &referenceAttributes, dyn_string &fails)
   {
@@ -59,7 +60,19 @@ class GuiTestShape
     // because some shape getters writes only warning in the log, but the gteValue() function still returns 0
     setThrowErrorAsException(true);
 
-    const mapping currentAttributes = this.getCurrentAttributes();
+    mapping currentAttributes;
+
+    try
+    {
+      currentAttributes = this.getCurrentAttributes();
+    }
+    catch
+    {
+      setThrowErrorAsException(false);
+      fails.append(tr("The shape $1 could not provide current attributes from " +
+                      "its wrapper hook.").subst(this.toString()));
+      return -1;
+    }
 
     vector <string> attributes = referenceAttributes.keys();
 
