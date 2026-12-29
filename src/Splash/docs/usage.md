@@ -201,6 +201,10 @@ are reported as `writeText` or `clearText` suggestions when a preceding
 `makeCurrent` identifies the target; other multi-key sequences need manual
 review. Keyboard and pointer-movement findings are advisory and are not
 rewritten by `--apply`.
+Recorded `Ctrl+V` events are called out separately because the clipboard data
+is not captured and may not be available during playback. Replace pasted values
+with explicit recorded text or validate the macro manually; this warning is
+advisory and does not block `--apply`.
 
 Button-free mouse events that repeat or immediately supersede a pointer
 position are reported for manual review. They may be meaningful hover or drag

@@ -10,6 +10,10 @@ Runs of printable `keyClick` calls and Ctrl+A/Backspace pairs are reported as
 `writeText` and `clearText` candidates. These keyboard suggestions are advisory
 and are not rewritten by `--apply`, because the helpers click the target shape.
 Other multi-key runs are reported for manual review rather than silently ignored.
+Ctrl+V events get a specific warning: clipboard contents are not recorded, so
+pasted data from another application may not be available during playback.
+Replace the paste with explicit recorded text or validate the macro manually;
+the warning does not block `--apply`.
 Consecutive button-free mouse events are also reported as possible redundant
 pointer movements; button releases and moves separated by another action are
 preserved. These movement findings are advisory and never auto-applied.

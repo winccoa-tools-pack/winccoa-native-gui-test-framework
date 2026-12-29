@@ -162,6 +162,38 @@ test("reports unsupported multi-key sequences for manual review", () => {
   }]);
 });
 
+test("warns for Ctrl+V and ignores other keys or modifiers", () => {
+  const source = [
+    'player.makeCurrent("Vision_1.panel:input");',
+    'player.keyClick("\\x16", 86, KEY_CONTROL);',
+    'player.keyClick("", 67, KEY_CONTROL);',
+    'player.keyClick("", 86, 0);',
+  ].join("\n");
+
+  const result = simplifyText(source);
+
+  assert.deepEqual(result.clipboardPasteWarnings, [{
+    line: 2,
+    shapeAddress: "Vision_1.panel:input",
+  }]);
+  assert.equal(result.output, source);
+});
+
+test("detects Ctrl+V with Qt key names and numeric modifier flags", () => {
+  const source = [
+    'player.makeCurrent("Vision_1.panel:input");',
+    'player.keyClick("", KEY_V, 0x04000000);',
+  ].join("\n");
+
+  const result = simplifyText(source);
+
+  assert.deepEqual(result.clipboardPasteWarnings, [{
+    line: 2,
+    shapeAddress: "Vision_1.panel:input",
+  }]);
+  assert.equal(result.output, source);
+});
+
 test("does not duplicate specific helper recommendations as manual review", () => {
   const source = [
     'player.makeCurrent("Vision_1.panel:input");',
