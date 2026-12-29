@@ -330,10 +330,66 @@ class SplashInputEventPlayer : InputEventPlayer
   */
   public void clickShape(const string &address, int timeout = 2000)
   {
+    this.clickOnShape(address, timeout);
+  }
+
+  /**
+    @brief Clicks the center of a visible, enabled shape by address.
+    @param address Fully qualified shape address.
+    @param timeout Readiness timeout in milliseconds.
+    @details Sends one left-button press/release pair at the shape center.
+    @AIgeneratedHelpContent
+  */
+  public void clickOnShape(const string &address, int timeout = 2000)
+  {
     shape target = this.readyShape(address, timeout);
     int width, height;
     getValue(target, "size", width, height);
     this.mouseClickOnShape(target, width / 2, height / 2, MOUSE_LEFT);
+  }
+
+  /**
+    @brief Clicks the center of a button shape by address.
+    @param address Fully qualified button shape address.
+    @param timeout Readiness timeout in milliseconds.
+    @details Uses the same deterministic center and left-button semantics as
+    clickOnShape(); the distinct name documents the test's intent.
+    @AIgeneratedHelpContent
+  */
+  public void clickOnButton(const string &address, int timeout = 2000)
+  {
+    this.clickOnShape(address, timeout);
+  }
+
+  /**
+    @brief Right-clicks the center of a visible, enabled shape by address.
+    @param address Fully qualified shape address.
+    @param timeout Readiness timeout in milliseconds.
+    @details Sends one right-button press/release pair at the shape center.
+    @AIgeneratedHelpContent
+  */
+  public void rightClickOnShape(const string &address, int timeout = 2000)
+  {
+    shape target = this.readyShape(address, timeout);
+    int width, height;
+    getValue(target, "size", width, height);
+    this.mouseClickOnShape(target, width / 2, height / 2, MOUSE_RIGHT);
+  }
+
+  /**
+    @brief Double-clicks the center of a visible, enabled shape by address.
+    @param address Fully qualified shape address.
+    @param timeout Readiness timeout in milliseconds.
+    @details Sends two left-button press/release pairs separated by 50
+    milliseconds. Native DoubleClicked callbacks remain widget-dependent.
+    @AIgeneratedHelpContent
+  */
+  public void doubleClickOnShape(const string &address, int timeout = 2000)
+  {
+    shape target = this.readyShape(address, timeout);
+    int width, height;
+    getValue(target, "size", width, height);
+    this.mouseDoubleClickOnShape(target, width / 2, height / 2, MOUSE_LEFT);
   }
 
   /**

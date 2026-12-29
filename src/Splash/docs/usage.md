@@ -254,8 +254,19 @@ player.clearText("Vision_1.MyPanel:editor");
 player.writeText("Vision_1.MyPanel:editor", "replacement");
 player.commitText("Vision_1.MyPanel:editor");
 player.setChecked("Vision_1.MyPanel:options", 0, true);
+player.clickOnShape("Vision_1.MyPanel:refresh");
+player.clickOnButton("Vision_1.MyPanel:save");
+player.rightClickOnShape("Vision_1.MyPanel:contextTarget");
+player.doubleClickOnShape("Vision_1.MyPanel:openTarget");
 player.clickShape("Vision_1.MyPanel:refresh");
 ```
+
+Click helpers resolve the fully qualified address through the normal shape
+readiness wait and click the target's center. `clickOnButton()` is the same
+left-button action with button intent made explicit. `clickShape()` remains a
+backward-compatible alias for `clickOnShape()`. `doubleClickOnShape()` sends
+two complete left press/release pairs; whether the widget raises a native
+DoubleClicked callback remains widget-dependent.
 
 Text actions send keyboard input rather than assigning widget text. Text is
 not included in helper diagnostics. Text entry first clicks the target to
