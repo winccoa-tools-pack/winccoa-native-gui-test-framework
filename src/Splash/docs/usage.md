@@ -149,6 +149,21 @@ Test projects keep these files in `Projects/Stored/Failed/.../data/splash/captur
 and in the zipped project of a Jenkins run. Exceptions thrown by input helpers,
 for example for a missing shape, are not captured yet.
 
+To capture one panel image for each panel-wide VP check, start the UI test with
+`-dbg splash.capturePanelAtValidation`. Each `assertPanelVP()` invocation writes
+one numbered `panel-validation-NNN.png` and `panel-validation-NNN.json` before
+the comparison begins. Metadata includes the test case ID, validation step,
+panel, VP and note. This mode avoids generating one whole-panel screenshot for
+every shape checked by the VP.
+
+For detailed per-shape evidence, the separate `-dbg
+`splash.captureShapeAtValidation` mode writes
+`shape-validation-NNN.png`/`.json` captures from each `assertAttributes()`
+call. This higher-volume mode is independent of panel captures. Both modes are
+disabled by default. In keep-artifacts mode, captures are stored below
+`data/splash/artifacts/<run-id>/captures/<test-case>/`. Capture errors are
+ignored so they cannot replace or hide the original validation result.
+
 ## Keep-artifacts mode
 
 Start a GUI test with `-dbg splash.keepArtifacts` to keep the current run outside
