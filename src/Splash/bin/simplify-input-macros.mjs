@@ -330,6 +330,66 @@ function analyzeMouseMovements(lines) {
   return findings;
 }
 
+export function filterMouseMoves(source) {
+  const lines = splitLines(source);
+  const output = [];
+  let pendingMove;
+  let pendingModifiers;
+  let buttonHeld = false;
+  let removedMoves = 0;
+
+  function flushPendingMove() {
+    if (pendingMove === undefined)
+      return;
+
+    output.push(pendingMove);
+    pendingMove = undefined;
+    pendingModifiers = undefined;
+  }
+
+  for (const line of lines) {
+    const body = lineBody(line);
+    const event = mouseEventPattern.exec(body);
+
+    if (event) {
+      const buttons = event[3].trim().toUpperCase();
+      const modifiers = event[4].trim().toUpperCase();
+      const isUnpressedMove = buttons === "0" || buttons === "0X0";
+
+      if (isUnpressedMove && !buttonHeld) {
+        if (pendingMove !== undefined && pendingModifiers !== modifiers)
+          flushPendingMove();
+
+        if (pendingMove !== undefined)
+          removedMoves++;
+
+        pendingMove = line;
+        pendingModifiers = modifiers;
+        continue;
+      }
+
+      flushPendingMove();
+      output.push(line);
+
+      if (isUnpressedMove)
+        buttonHeld = false;
+      else
+        buttonHeld = true;
+
+      continue;
+    }
+
+    flushPendingMove();
+    output.push(line);
+
+    if (/^\s*}\s*$/.test(body) || /^\s*(?:int|void)\s+\w+\s*\(/.test(body))
+      buttonHeld = false;
+  }
+
+  flushPendingMove();
+  return { output: output.join(""), removedMoves };
+}
+
 export function simplifyText(source) {
   const lines = splitLines(source);
   const output = [];
@@ -428,9 +488,10 @@ export function simplifyText(source) {
 }
 
 function printUsage() {
-  console.log(`Usage: node simplify-input-macros.mjs [--dry-run | --apply] <file.ctl ...>
+  console.log(`Usage: node simplify-input-macros.mjs [--dry-run | --apply | --filter-mouse-moves] <file.ctl ...>
 
 Dry-run is the default. It reports recognized click sequences without editing.
+--filter-mouse-moves coalesces consecutive button-free moves only.
 Long sleeps are reported and require a rationale comment directly above them.
 Key-click runs are reported as advisory writeText/clearText suggestions.
 Ctrl+V events are reported because clipboard contents are not recorded.
@@ -438,7 +499,7 @@ Consecutive button-free pointer events are reported as possible redundant moves.
 --apply writes the proposed simplifications back to the input files.`);
 }
 
-async function main(args) {
+export async function runCli(args) {
   let mode;
   const paths = [];
 
@@ -448,11 +509,14 @@ async function main(args) {
       return;
     }
 
-    if (arg === "--dry-run" || arg === "--apply") {
-      const requestedMode = arg === "--apply" ? "apply" : "dry-run";
+    if (arg === "--dry-run" || arg === "--apply" ||
+        arg === "--filter-mouse-moves") {
+      const requestedMode = arg === "--apply" ? "apply" :
+                            arg === "--filter-mouse-moves" ? "filter-mouse-moves" :
+                            "dry-run";
 
       if (mode && mode !== requestedMode)
-        throw new Error("Choose either --dry-run or --apply, not both.");
+        throw new Error("Choose only one processing mode.");
 
       mode = requestedMode;
       continue;
@@ -472,6 +536,22 @@ async function main(args) {
   for (const path of paths) {
     try {
       const source = await readFile(path, "utf8");
+
+      if (mode === "filter-mouse-moves") {
+        const filtered = filterMouseMoves(source);
+
+        if (filtered.output !== source) {
+          await writeFile(path, filtered.output, "utf8");
+          console.log(`${path}: coalesced ${filtered.removedMoves} ` +
+                      "redundant pointer move(s)");
+        }
+        else {
+          console.log(`${path}: no consecutive pointer moves to coalesce`);
+        }
+
+        continue;
+      }
+
       const result = simplifyText(source);
 
       console.log(`${path}: ${result.candidates.length} click candidate(s), ` +
@@ -552,4 +632,4 @@ async function main(args) {
 
 if (process.argv[1] &&
     import.meta.url === pathToFileURL(resolve(process.argv[1])).href)
-  await main(process.argv.slice(2));
+  await runCli(process.argv.slice(2));
