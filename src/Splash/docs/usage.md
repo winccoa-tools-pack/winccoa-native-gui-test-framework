@@ -82,26 +82,6 @@ assertCurrentPanelVP("NewFile_vp1", "Verification point", 2.0, ignored);
 
 Use `"*"` instead of a shape name to exclude an attribute from every shape.
 
-## Pointer-move recording
-
-By default, Splash coalesces immediately consecutive button-free pointer moves
-to the final position before the next recorded action. It does not cross a
-sleep, key event, click, shape switch, drag event, or assertion, and drag paths
-remain intact. This keeps ordinary travel between clicks compact without
-changing ordering or timing at recorded action boundaries.
-
-Intermediate hover transitions inside a consecutive move run are not replayed
-by the default filter. Use raw recording whenever hover state or the exact
-pointer path is part of the scenario:
-
-```text
--dbg splash.rawMouseMoves
-```
-
-The flag preserves all mouse moves for both generated test scripts and guided
-input macros. Splash logs how many consecutive moves it coalesced and points to
-the raw mode when filtering occurs.
-
 Optional `preProcessCommand` and `postProcessCommand` entries can run project
 tools around script saving. Each value must be a plain executable name resolved
 from a project `bin/` directory; Splash passes the temporary script path to the

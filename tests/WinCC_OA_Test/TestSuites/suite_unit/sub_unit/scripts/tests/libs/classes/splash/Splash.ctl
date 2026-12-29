@@ -10,7 +10,6 @@
 #uses "classes/SplashVpPanel"
 #uses "classes/splash/Splash"
 #uses "classes/splash/SplashFileWatcherPath"
-#uses "classes/splash/SplashRecordedInputFilter"
 #uses "classes/splash/SplashGuidedMacroRecorder"
 #uses "classes/splash/SplashTeachMode"
 
@@ -131,80 +130,6 @@ class TstSplash : OaTest
                      " -dbg splash.teachInputMacros", "Both new flags");
     this.assertEqual(SplashTeachMode::debugParameters(TRUE, TRUE, TRUE),
                      " -dbg splash.teachMode", "Legacy combined flag");
-    return 0;
-  }
-
-  /**
-    @test Coalesce consecutive unpressed moves and preserve the final position.
-    @AIgeneratedHelpContent
-  */
-  public int testMouseMoveFilterKeepsFinalMoveBeforeClick()
-  {
-    const string recorded =
-      "void play()\n{\n" +
-      "  player.mouseEvent(10, 10, 0, 0);\n" +
-      "  player.mouseEvent(20, 20, 0, 0);\n" +
-      "  player.mouseEvent(30, 30, 0, 0);\n" +
-      "  player.mouseEvent(30, 30, MOUSE_LEFT, 0);\n" +
-      "  player.mouseEvent(30, 30, 0, 0);\n" +
-      "}\n";
-    const string expected =
-      "void play()\n{\n" +
-      "  player.mouseEvent(30, 30, 0, 0);\n" +
-      "  player.mouseEvent(30, 30, MOUSE_LEFT, 0);\n" +
-      "  player.mouseEvent(30, 30, 0, 0);\n" +
-      "}\n";
-
-    this.assertEqual(SplashRecordedInputFilter::filterMouseMoves(recorded),
-                     expected, "Keep the last move before the click");
-    return 0;
-  }
-
-  /**
-    @test Preserve drag paths and event timing boundaries.
-    @AIgeneratedHelpContent
-  */
-  public int testMouseMoveFilterPreservesDragAndActionBoundaries()
-  {
-    const string recorded =
-      "player.mouseEvent(10, 10, 0, 0);\n" +
-      "player.mouseEvent(20, 20, 0, 0);\n" +
-      "player.sleep(40);\n" +
-      "player.keyClick(\"x\", 0, 0);\n" +
-      "player.mouseEvent(30, 30, MOUSE_LEFT, 0);\n" +
-      "player.mouseEvent(40, 40, MOUSE_LEFT, 0);\n" +
-      "player.mouseEvent(50, 50, MOUSE_LEFT, 0);\n" +
-      "player.mouseEvent(50, 50, 0, 0);\n" +
-      "player.assertAttributes(\"input\", expected);\n";
-    const string expected =
-      "player.mouseEvent(20, 20, 0, 0);\n" +
-      "player.sleep(40);\n" +
-      "player.keyClick(\"x\", 0, 0);\n" +
-      "player.mouseEvent(30, 30, MOUSE_LEFT, 0);\n" +
-      "player.mouseEvent(40, 40, MOUSE_LEFT, 0);\n" +
-      "player.mouseEvent(50, 50, MOUSE_LEFT, 0);\n" +
-      "player.mouseEvent(50, 50, 0, 0);\n" +
-      "player.assertAttributes(\"input\", expected);\n";
-
-    this.assertEqual(SplashRecordedInputFilter::filterMouseMoves(recorded),
-                     expected, "Keep timing, clicks, drag path and assertion");
-    return 0;
-  }
-
-  /**
-    @test Raw mode preserves every move for hover-dependent pointer paths.
-    @AIgeneratedHelpContent
-  */
-  public int testMouseMoveFilterRawModePreservesHoverPath()
-  {
-    const string recorded =
-      "player.mouseEvent(10, 10, 0, 0);\n" +
-      "player.mouseEvent(20, 20, 0, 0);\n" +
-      "player.mouseEvent(30, 30, 0, 0);\n";
-
-    this.assertEqual(
-      SplashRecordedInputFilter::filterMouseMoves(recorded, TRUE), recorded,
-      "Raw mode preserves the complete hover path");
     return 0;
   }
 

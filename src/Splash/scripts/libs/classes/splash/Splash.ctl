@@ -16,7 +16,6 @@
 #uses "ascii"
 #uses "CtrlPv2Admin"
 #uses "classes/splash/ErrorHdl/OaLogger"
-#uses "classes/splash/SplashRecordedInputFilter"
 #uses "classes/splash/SplashTeachMode"
 
 
@@ -828,8 +827,6 @@ class Splash
   {
     inputRecorderStop();
     string script = inputRecorderGetScript();
-    script = SplashRecordedInputFilter::filterMouseMoves(
-               script, isDbgFlag("splash.rawMouseMoves"));
 
     strreplace(script, "InputEventPlayer player;", "");
     strreplace(script, "#uses \"classes/InputEventPlayer\"", "");
