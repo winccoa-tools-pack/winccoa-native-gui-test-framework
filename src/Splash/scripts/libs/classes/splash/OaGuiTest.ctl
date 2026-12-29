@@ -42,6 +42,14 @@ class OaGuiTest : OaTest
 //@public members
 //--------------------------------------------------------------------------------
 
+  /** Opt-in capture once for each panel-wide VP validation. */
+  public static bool capturePanelValidationScreenshots =
+    isDbgFlag("splash.capturePanelAtValidation");
+
+  /** Optional, higher-volume capture after each individual shape validation. */
+  public static bool captureShapeValidationScreenshots =
+    isDbgFlag("splash.captureShapeAtValidation");
+
   //------------------------------------------------------------------------------
   /** The Default Constructor.
   */
@@ -116,6 +124,8 @@ class OaGuiTest : OaTest
     capture = OaGuiTestScreenCapture(tcRelDir);
     capture.clearCaptures();
     failureCount = 0;
+    panelValidationCaptureCount = 0;
+    shapeValidationCaptureCount = 0;
     currentVpId = "";
 
 
@@ -218,6 +228,110 @@ class OaGuiTest : OaTest
     catch
     {
       // diagnostics must not change the test result
+    }
+  }
+
+  /**
+    @brief Captures one individual shape validation when explicitly enabled.
+    @param shapeName Shape checked by the current validation.
+    @param note Assertion note supplied by the test.
+    @param result "passed" or "failed".
+    @param extra Validation details such as VP ID and mismatches.
+    @details Capture errors are swallowed so they cannot change the assertion.
+    @AIgeneratedHelpContent
+  */
+  protected void captureShapeValidation(const string &shapeName,
+                                        const string &note,
+                                        const string &result,
+                                        const mapping &extra)
+  {
+    if (!captureShapeValidationScreenshots)
+      return;
+
+    try
+    {
+      shapeValidationCaptureCount++;
+      string fileName;
+      sprintf(fileName, "shape-validation-%03d", shapeValidationCaptureCount);
+
+      mapping metadata = extra;
+      metadata["testCaseId"] = getCurrentTestCaseId();
+      metadata["kind"] = "assertAttributes";
+      metadata["validationStep"] = shapeValidationCaptureCount;
+      metadata["result"] = result;
+      metadata["note"] = note;
+      metadata["shape"] = shapeName;
+      metadata["script"] = rootTestFileName.startsWith("Script: ") ?
+                           substr(rootTestFileName, 8) : rootTestFileName;
+      metadata["time"] = formatTime("%Y.%m.%d %H:%M:%S", getCurrentTime());
+      metadata["language"] = getLocale(getActiveLang());
+      metadata["winccoaVersion"] = VERSION_NUMERIC;
+
+      capture.currentPanel = player.getCurrentPanel();
+
+      if (capture.hasPanel())
+        metadata["panel"] = capture.currentPanel.moduleName() + "." +
+                            capture.currentPanel.name();
+      else
+        metadata["panel"] = "";
+
+      capture.takeScreenWithMetadata(fileName, metadata);
+      capture.writeManifest(metadata);
+    }
+    catch
+    {
+      // optional diagnostics must not change the validation result
+    }
+  }
+
+  /**
+    @brief Captures one panel before its panel-wide VP validation.
+    @param vpId Panel VP identifier.
+    @param panel Current panel being validated.
+    @param note Assertion note supplied by the test.
+    @details Capture errors are swallowed so they cannot change the assertion.
+    @AIgeneratedHelpContent
+  */
+  protected void capturePanelValidation(const string &vpId,
+                                        const shape &panel,
+                                        const string &note)
+  {
+    if (!capturePanelValidationScreenshots)
+      return;
+
+    try
+    {
+      panelValidationCaptureCount++;
+      string fileName;
+      sprintf(fileName, "panel-validation-%03d", panelValidationCaptureCount);
+
+      mapping metadata = makeMapping(
+                           "testCaseId", getCurrentTestCaseId(),
+                           "kind", "assertPanelVP",
+                           "validationStep", panelValidationCaptureCount,
+                           "phase", "beforeValidation",
+                           "vp", vpPrefix + vpId,
+                           "vpPath", currentVpId,
+                           "note", note,
+                           "script", rootTestFileName.startsWith("Script: ") ?
+                           substr(rootTestFileName, 8) : rootTestFileName,
+                           "time", formatTime("%Y.%m.%d %H:%M:%S", getCurrentTime()),
+                           "language", getLocale(getActiveLang()),
+                           "winccoaVersion", VERSION_NUMERIC);
+
+      capture.currentPanel = panel;
+
+      if (capture.hasPanel())
+        metadata["panel"] = panel.moduleName() + "." + panel.name();
+      else
+        metadata["panel"] = "";
+
+      capture.takeScreenWithMetadata(fileName, metadata);
+      capture.writeManifest(metadata);
+    }
+    catch
+    {
+      // optional diagnostics must not change the validation result
     }
   }
 
@@ -487,6 +601,8 @@ class OaGuiTest : OaTest
       return 0;
     }
 
+    capturePanelValidation(vpId, panel, note);
+
     mapping vpShapes = panelVp.getShapesAndAttributes();
 
     if (vpShapes.count() == 0)
@@ -635,6 +751,11 @@ class OaGuiTest : OaTest
       delay(0, 50);
     }
 
+    captureShapeValidation(shapeName, note,
+                           fails.count() == 0 ? "passed" : "failed",
+                           makeMapping("vp", currentVpId,
+                                       "mismatches", fails));
+
     // print result
     capture.currentPanel = player.getCurrentPanel();
 
@@ -707,6 +828,10 @@ class OaGuiTest : OaTest
   protected string vpPrefix;
   /** Number of failure captures taken for the current test case. */
   protected int failureCount;
+  /** Number of opt-in panel-wide validation captures in the current case. */
+  protected int panelValidationCaptureCount;
+  /** Number of opt-in individual shape captures in the current case. */
+  protected int shapeValidationCaptureCount;
   /** Identifier of the VP that is currently verified, empty otherwise. */
   protected string currentVpId;
 

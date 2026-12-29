@@ -22,6 +22,12 @@ For a longer walkthrough, see [docs/usage.md](docs/usage.md).
 **ALL USER INPUT MAY BE RECORDED. DO NOT ENTER PASSWORDS, PERSONAL DATA, OR SECRETS.**
 Splash requires consent before recording; see [Recording safety](docs/usage.md#recording-safety).
 
+Panel validation screenshots can be enabled with
+`-dbg splash.capturePanelAtValidation`; see
+[Failure captures](docs/usage.md#failure-captures).
+Per-shape screenshots are available separately with
+`-dbg splash.captureShapeAtValidation`.
+
 VP reference teaching and input-macro teaching can be enabled independently.
 The legacy `splash.teachMode` flag continues to enable both; see
 [Independent teach capabilities](docs/usage.md#independent-teach-capabilities).

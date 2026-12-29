@@ -53,6 +53,33 @@ class OaGuiTestProbe : OaGuiTest
   }
 
   /**
+    @brief Calls the optional shape capture hook without a UI panel.
+    @param shapeName Shape under validation.
+    @param note Validation note.
+    @param result Validation result.
+    @param extra Additional validation metadata.
+    @AIgeneratedHelpContent
+  */
+  public void doCaptureShapeValidation(const string &shapeName,
+                                       const string &note,
+                                       const string &result,
+                                       const mapping &extra)
+  {
+    captureShapeValidation(shapeName, note, result, extra);
+  }
+
+  /**
+    @brief Calls the optional panel capture hook without a UI panel.
+    @param vpId Panel VP identifier.
+    @param note Validation note.
+    @AIgeneratedHelpContent
+  */
+  public void doCapturePanelValidation(const string &vpId, const string &note)
+  {
+    capturePanelValidation(vpId, 0, note);
+  }
+
+  /**
     @brief Returns the number of captures since useCaptureDir().
     @return Failure counter.
     @AIgeneratedHelpContent
@@ -60,6 +87,26 @@ class OaGuiTestProbe : OaGuiTest
   public int getFailureCount()
   {
     return failureCount;
+  }
+
+  /**
+    @brief Returns the number of shape validation captures in this probe.
+    @return Number of shape validation capture attempts.
+    @AIgeneratedHelpContent
+  */
+  public int getShapeValidationCaptureCount()
+  {
+    return shapeValidationCaptureCount;
+  }
+
+  /**
+    @brief Returns the number of panel validation captures in this probe.
+    @return Number of panel validation capture attempts.
+    @AIgeneratedHelpContent
+  */
+  public int getPanelValidationCaptureCount()
+  {
+    return panelValidationCaptureCount;
   }
 
   /**
@@ -172,6 +219,110 @@ class TstOaGuiTest : OaTest
                     "failure-001.json");
     this.assertTrue(isfile(getCaptureDir("numbered") + "failure-002.json"),
                     "failure-002.json");
+    return 0;
+  }
+
+  /**
+    @test Panel validation mode writes one numbered capture per panel VP step.
+    @AIgeneratedHelpContent
+  */
+  public int testPanelValidationCapturesIncludeStepMetadata()
+  {
+    const bool previousSetting = OaGuiTest::capturePanelValidationScreenshots;
+    OaGuiTest::capturePanelValidationScreenshots = TRUE;
+
+    OaGuiTestProbe probe;
+    probe.useCaptureDir(captureId + "/panel-validation-enabled");
+    probe.doCapturePanelValidation("login", "login state");
+    probe.doCapturePanelValidation("submit", "submit state");
+
+    const string firstPath = getCaptureDir("panel-validation-enabled") +
+                             "panel-validation-001.json";
+    const string secondPath = getCaptureDir("panel-validation-enabled") +
+                              "panel-validation-002.json";
+    this.assertTrue(isfile(firstPath), "First validation metadata exists");
+    this.assertTrue(isfile(secondPath), "Second validation metadata exists");
+
+    if (isfile(firstPath) && isfile(secondPath))
+    {
+      mapping first = readMeta(firstPath);
+      mapping second = readMeta(secondPath);
+      this.assertEqual(first["validationStep"], 1, "First step index");
+      this.assertEqual(second["validationStep"], 2, "Second step index");
+      this.assertEqual(first["kind"], "assertPanelVP", "Panel validation");
+      this.assertEqual(first["vp"], "login", "VP metadata");
+      this.assertEqual(second["vp"], "submit", "Second VP metadata");
+      this.assertEqual(first["phase"], "beforeValidation", "Capture timing");
+      this.assertTrue(first.contains("testCaseId"), "Test case identity");
+    }
+
+    this.assertEqual(probe.getPanelValidationCaptureCount(), 2,
+                     "Two panel captures attempted");
+    this.assertEqual(probe.getShapeValidationCaptureCount(), 0,
+                     "Panel mode does not capture individual shapes");
+    OaGuiTest::capturePanelValidationScreenshots = previousSetting;
+    return 0;
+  }
+
+  /**
+    @test Per-shape captures require their separate opt-in mode.
+    @AIgeneratedHelpContent
+  */
+  public int testShapeValidationCaptureRequiresSeparateMode()
+  {
+    const bool previousPanelSetting =
+      OaGuiTest::capturePanelValidationScreenshots;
+    const bool previousShapeSetting =
+      OaGuiTest::captureShapeValidationScreenshots;
+    OaGuiTest::capturePanelValidationScreenshots = FALSE;
+    OaGuiTest::captureShapeValidationScreenshots = TRUE;
+
+    OaGuiTestProbe probe;
+    probe.useCaptureDir(captureId + "/shape-validation-enabled");
+    probe.doCaptureShapeValidation("login.user", "user entered", "passed",
+                                   makeMapping("vp", "login"));
+
+    const string shapePath = getCaptureDir("shape-validation-enabled") +
+                             "shape-validation-001.json";
+    this.assertTrue(isfile(shapePath), "Shape capture file exists");
+    this.assertEqual(probe.getShapeValidationCaptureCount(), 1,
+                     "One shape capture attempted");
+    OaGuiTest::capturePanelValidationScreenshots = previousPanelSetting;
+    OaGuiTest::captureShapeValidationScreenshots = previousShapeSetting;
+    return 0;
+  }
+
+  /**
+    @test Disabled panel and shape capture modes create no capture files.
+    @AIgeneratedHelpContent
+  */
+  public int testValidationCapturesCanBeDisabled()
+  {
+    const bool previousPanelSetting =
+      OaGuiTest::capturePanelValidationScreenshots;
+    const bool previousShapeSetting =
+      OaGuiTest::captureShapeValidationScreenshots;
+    OaGuiTest::capturePanelValidationScreenshots = FALSE;
+    OaGuiTest::captureShapeValidationScreenshots = FALSE;
+
+    OaGuiTestProbe probe;
+    probe.useCaptureDir(captureId + "/validation-disabled");
+    probe.doCapturePanelValidation("login", "login state");
+    probe.doCaptureShapeValidation("login.user", "user entered", "passed",
+                                   makeMapping());
+
+    this.assertEqual(probe.getPanelValidationCaptureCount(), 0,
+                     "Disabled panel captures are not attempted");
+    this.assertEqual(probe.getShapeValidationCaptureCount(), 0,
+                     "Disabled shape captures are not attempted");
+    this.assertFalse(isfile(getCaptureDir("validation-disabled") +
+                            "panel-validation-001.json"),
+                     "No panel validation capture file created");
+    this.assertFalse(isfile(getCaptureDir("validation-disabled") +
+                            "shape-validation-001.json"),
+                     "No shape validation capture file created");
+    OaGuiTest::capturePanelValidationScreenshots = previousPanelSetting;
+    OaGuiTest::captureShapeValidationScreenshots = previousShapeSetting;
     return 0;
   }
 
