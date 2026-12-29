@@ -25,6 +25,8 @@ class TstGuiTestTextField : OaTest
     if (OaTest::setUp() != 0)
       return -1;
 
+    GuiTestTextField::testHookMode = 0;
+
     ModuleOnWithPanel("shapesTestModule", -1, -1, 600, 450, 2, 2, "",
                       "shapesTest.pnl", "shapesTestPanel", makeDynString());
 
@@ -54,6 +56,7 @@ class TstGuiTestTextField : OaTest
   */
   public int testAttributes()
   {
+    GuiTestTextField::testHookMode = 0;
     this.assertEqual(testShape.name(), "testextField",
                      "Expected shape name to match the generated test name");
 
@@ -65,6 +68,8 @@ class TstGuiTestTextField : OaTest
     GuiTestTextField wrapper = GuiTestTextField(testShape);
     const mapping current = wrapper.getCurrentAttributes();
 
+    this.assertFalse(current.contains("projectCode"),
+                     "The default mapping has no project-specific attribute");
     this.assertTrue(current.contains("visible"), "Expected visible attribute");
     this.assertTrue(current.contains("enabled"), "Expected enabled attribute");
     this.assertTrue(current.contains("position.x"), "Expected position.x attribute");
@@ -89,6 +94,61 @@ class TstGuiTestTextField : OaTest
     this.assertEqual(wrapper.getCurrentAttributes().value("visible"), true,
                      "Expected visible state to toggle on");
 
+    return 0;
+  }
+
+  //---------------------------------------------------------------------------
+  /**
+    @test A project shadow can add and normalize wrapper attributes.
+    @AIgeneratedHelpContent
+  */
+  public int testProjectHookAddsAndNormalizesAttributes()
+  {
+    GuiTestTextField::testHookMode = 1;
+    testShape.text("HOOK INPUT");
+
+    GuiTestTextField wrapper = GuiTestTextField(testShape);
+    const mapping current = wrapper.getCurrentAttributes();
+
+    this.assertEqual(current.value("text"), "hook input",
+                     "The project hook normalizes the text value");
+    this.assertEqual(current.value("projectCode"), "test-project",
+                     "The project hook adds its custom attribute");
+
+    dyn_string fails;
+    const int result = wrapper.assertAttributes(
+                         makeMapping("text", "hook input",
+                                     "projectCode", "test-project"), fails);
+    this.assertEqual(result, 0,
+                     "The customized mapping remains VP-comparable");
+    this.assertEqual(fails.count(), 0, "The customized VP has no mismatches");
+
+    GuiTestTextField::testHookMode = 0;
+    return 0;
+  }
+
+  //---------------------------------------------------------------------------
+  /**
+    @test A hook exception becomes an attribute validation failure.
+    @AIgeneratedHelpContent
+  */
+  public int testProjectHookFailureIsReportedByAssertion()
+  {
+    GuiTestTextField::testHookMode = 2;
+    GuiTestTextField wrapper = GuiTestTextField(testShape);
+    dyn_string fails;
+
+    const int result = wrapper.assertAttributes(
+                         makeMapping("visible", TRUE), fails);
+
+    this.assertEqual(result, -1, "A failing hook fails shape validation");
+    this.assertEqual(fails.count(), 1, "One hook failure is reported");
+
+    if (fails.count() > 0)
+      this.assertTrue(strpos(fails[1], "wrapper hook") >= 0,
+                      "Failure explains that the wrapper hook failed");
+
+    GuiTestTextField::testHookMode = 0;
     return 0;
   }
 
