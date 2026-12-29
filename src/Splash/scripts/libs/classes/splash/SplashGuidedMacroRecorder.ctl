@@ -8,6 +8,7 @@
 #uses "classes/InputEventPlayer"
 #uses "classes/SplashInputEventPlayer"
 #uses "classes/globalStorage/GlobalStorage"
+#uses "classes/splash/SplashRecordedInputFilter"
 /**
   @brief Coordinates input recording with the generic tc_quide panel.
   @details The caller starts recording before opening the UI interaction,
@@ -98,6 +99,8 @@ class SplashGuidedMacroRecorder
     }
 
     string recordedScript = inputRecorderGetScript();
+    recordedScript = SplashRecordedInputFilter::filterMouseMoves(
+                       recordedScript, isDbgFlag("splash.rawMouseMoves"));
     strreplace(recordedScript, "#uses \"classes/InputEventPlayer\"", "");
     strreplace(recordedScript, "InputEventPlayer player;", "");
     strreplace(recordedScript, "play()",
