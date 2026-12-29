@@ -195,19 +195,34 @@ for the JSON contract, startup pattern, and command handshake.
 
 Recorded macros are useful starting points, but low-level input events can be
 hard to review. The repository includes a Node.js helper at
-`devTools/simplify-input-macros/simplify-input-macros.mjs`. Run it from the
-repository root; dry-run is the default and does not modify the macro:
+`src/Splash/bin/simplify-input-macros.mjs`. Run it from the repository root;
+dry-run is the default and does not modify the macro:
 
 ```powershell
-node devTools/simplify-input-macros/simplify-input-macros.mjs --dry-run path\to\macros.ctl
+node src/Splash/bin/simplify-input-macros.mjs --dry-run path\to\macros.ctl
 ```
 
 Review the candidate locations and warnings before applying safe click
 simplifications:
 
 ```powershell
-node devTools/simplify-input-macros/simplify-input-macros.mjs --apply path\to\macros.ctl
+node src/Splash/bin/simplify-input-macros.mjs --apply path\to\macros.ctl
 ```
+
+For new Splash recordings, configure the existing `postProcessCommand` with a
+project `bin/` wrapper that invokes the helper with its filter mode:
+
+```ini
+[winccoa-tools-pack-splash]
+postProcessCommand = "simplify-input-macros.cmd"
+```
+
+The wrapper receives the saved `.ctl` path as its only argument. It can run
+`node <Splash-subproject>/bin/simplify-input-macros.mjs --filter-mouse-moves
+<script-path>` to coalesce consecutive button-free moves. The filter preserves
+clicks, drag paths, modifiers, and action boundaries. Leave the post-process
+unset, or have the wrapper omit `--filter-mouse-moves`, when the complete raw
+pointer path is needed for hover-dependent behavior.
 
 The helper only converts matching press/wait/release clicks at the same
 coordinates and modifiers when the recorded hold is at most 100 ms. Longer
@@ -221,10 +236,9 @@ is not captured and may not be available during playback. Replace pasted values
 with explicit recorded text or validate the macro manually; this warning is
 advisory and does not block `--apply`.
 
-Button-free mouse events that repeat or immediately supersede a pointer
-position are reported for manual review. They may be meaningful hover or drag
-motion, so the helper never removes them automatically. Sleeps longer than 10
-seconds are also reported. Add a comment directly above each such sleep to
+The normal dry-run reports redundant pointer moves for review; the dedicated
+`--filter-mouse-moves` mode applies only the conservative coalescing policy
+described above. Sleeps longer than 10 seconds are also reported. Add a comment directly above each such sleep to
 explain the UI state or event it waits for; `--apply` refuses to write a file
 with an unexplained long sleep. Prefer a readiness/state check to a long fixed
 delay when one is available.
