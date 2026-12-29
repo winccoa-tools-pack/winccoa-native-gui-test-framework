@@ -78,6 +78,45 @@ function isTextInput(event) {
          ["0", "0X0"].includes(event.modifiers);
 }
 
+function isClipboardPaste(event) {
+  if (!["86", "0X56", "KEY_V"].includes(event.key))
+    return false;
+
+  if (/(?:^|[^A-Z0-9_])KEY_CONTROL(?:$|[^A-Z0-9_])/.test(event.modifiers))
+    return true;
+
+  if (!/^(?:0X[0-9A-F]+|\d+)$/.test(event.modifiers))
+    return false;
+
+  return (Number(event.modifiers) & 0x04000000) !== 0;
+}
+
+function analyzeClipboardPastes(lines) {
+  const findings = [];
+  let shapeAddress = "";
+
+  for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
+    const body = lineBody(lines[lineIndex]);
+
+    if (/^\s*}\s*$/.test(body) || /^\s*(?:int|void)\s+\w+\s*\(/.test(body))
+      shapeAddress = "";
+
+    const currentShape = makeCurrentPattern.exec(body);
+
+    if (currentShape) {
+      shapeAddress = currentShape[1];
+      continue;
+    }
+
+    const event = parseKeyClick(lines[lineIndex]);
+
+    if (event && isClipboardPaste(event))
+      findings.push({ line: lineIndex + 1, shapeAddress });
+  }
+
+  return findings;
+}
+
 function analyzeKeyClicks(lines) {
   const recommendations = [];
   let shapeAddress = "";
@@ -297,6 +336,7 @@ export function simplifyText(source) {
   const candidates = [];
   const longSleeps = [];
   const keyRecommendations = analyzeKeyClicks(lines);
+  const clipboardPasteWarnings = analyzeClipboardPastes(lines);
   const mouseMovementFindings = analyzeMouseMovements(lines);
 
   for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
@@ -382,6 +422,7 @@ export function simplifyText(source) {
     candidates,
     longSleeps,
     keyRecommendations,
+    clipboardPasteWarnings,
     mouseMovementFindings,
   };
 }
@@ -392,6 +433,7 @@ function printUsage() {
 Dry-run is the default. It reports recognized click sequences without editing.
 Long sleeps are reported and require a rationale comment directly above them.
 Key-click runs are reported as advisory writeText/clearText suggestions.
+Ctrl+V events are reported because clipboard contents are not recorded.
 Consecutive button-free pointer events are reported as possible redundant moves.
 --apply writes the proposed simplifications back to the input files.`);
 }
@@ -433,7 +475,8 @@ async function main(args) {
       const result = simplifyText(source);
 
       console.log(`${path}: ${result.candidates.length} click candidate(s), ` +
-          `${result.keyRecommendations.length} key sequence finding(s)`);
+          `${result.keyRecommendations.length} key sequence finding(s), ` +
+          `${result.clipboardPasteWarnings.length} clipboard paste warning(s)`);
 
       for (const candidate of result.candidates) {
         console.log(`  lines ${candidate.line}-${candidate.endLine}: ` +
@@ -464,6 +507,14 @@ async function main(args) {
         console.log(recommendation.replacement ?
                     `    -> ${recommendation.replacement}` :
                     "    -> resolve the target shape before replacing");
+      }
+
+      for (const warning of result.clipboardPasteWarnings) {
+        const address = warning.shapeAddress || "unknown shape";
+        console.log(`  line ${warning.line}: Ctrl+V on ${address}; clipboard ` +
+                    "contents are not recorded and may not replay reliably. " +
+                    "Replace the paste with explicit recorded text or verify " +
+                    "the macro manually.");
       }
 
       for (const finding of result.mouseMovementFindings) {
