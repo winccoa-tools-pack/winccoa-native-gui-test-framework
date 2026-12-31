@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Check copyright and SPDX
         uses: winccoa-tools-pack/github-actions-winccoa/actions/ctrl-copyright-check@main
