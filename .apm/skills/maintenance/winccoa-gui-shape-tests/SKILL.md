@@ -13,6 +13,13 @@ This is a focused [Splash maintenance skill](../splash-maintenance/SKILL.md).
 For product test authoring, fixtures, and recorded macro workflows, use
 `splash-test-authoring` from the separate usage skill package.
 
+## Repository Release Workflow
+
+Framework test changes merged to `main` follow
+[`DevOpsPlan.md`](../../../../DevOpsPlan.md). Keep the PR title Conventional,
+for example `fix(splash-shapes):...` or `feat(splash-shapes):...`, so the
+release workflow can derive the correct patch or minor bump.
+
 Purpose
 -------
 Guide for **creating and debugging OaTest-based GUI shape tests** in WinCC OA using:

@@ -77,6 +77,24 @@ Current expected setup:
 - If the published image tag changes, update the fallback value in
   `.github/workflows/docs.yml`.
 
+Release and recovery procedure:
+
+- Follow [`DevOpsPlan.md`](DevOpsPlan.md) for the Direct-`main` release
+  workflow, Conventional PR title prefixes, SemVer bump labels, and Dependabot
+  handling.
+
+- The `Package` workflow runs after successful `CI` and `Docs` runs on `main`,
+  or through manual dispatch.
+- It creates one immutable GitHub Release per source commit and attaches
+  `splash-*.zip`, `SHA256SUMS.txt`, and `package-manifest.json`.
+- Rerunning the workflow for an existing commit resolves the same tag and is
+  a no-op. It never replaces an existing release asset.
+- If packaging fails, repair the workflow or package script and rerun the
+  workflow from the original commit. Do not delete or republish an existing
+  successful release unless the package is officially withdrawn.
+- Package contents exclude `src/Splash/log` and are built exclusively from
+  tracked files at the source commit.
+
 Repository secrets:
 
 - `DOCKER_USER` and `DOCKER_PASSWORD` are used when present for GHCR login.

@@ -16,6 +16,15 @@ This skill is for framework maintainers. Consumer test authoring belongs to
 Do not load framework implementation guidance merely because a product test
 imports a Splash class.
 
+## Repository Release And DevOps Workflow
+
+Before preparing or merging a Splash PR, read
+[`DevOpsPlan.md`](../../../../DevOpsPlan.md). Use a Conventional Commit PR title;
+the merge title determines the Direct-`main` release bump. `breaking` raises
+a release to major, `enhancement` raises it to minor, and Dependabot SemVer
+labels are respected. `docs`, `ci`, `test`, `chore`, `style`, `build`, and
+`refactor` titles do not create releases by themselves.
+
 ## Workflow
 
 1. Start from the failing framework behavior or requested public API change.
@@ -53,4 +62,5 @@ imports a Splash class.
 
 ---
 
+<!-- markdownlint-disable-next-line MD033 -->
 <center>Made with ❤️ for and by the WinCC OA community</center>

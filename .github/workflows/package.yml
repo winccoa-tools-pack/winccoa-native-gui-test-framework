@@ -2,16 +2,229 @@ name: Package
 
 on:
   workflow_dispatch:
-  push:
+  workflow_run:
+    workflows:
+      - CI
+      - Docs
+    types:
+      - completed
     branches:
       - main
 
+permissions:
+  contents: write
+  actions: read
+  pull-requests: read
+
+concurrency:
+  group: splash-package-${{ github.repository }}
+  cancel-in-progress: false
+
 jobs:
-  placeholder:
-    name: Placeholder package scaffold
+  package:
+    name: Package and publish Splash
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-      - name: Placeholder step
-        run: echo "Release packaging for the WinCC OA subproject will be added here."
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+
+      - name: Wait for required main-branch checks
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SOURCE_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          for _ in $(seq 1 30); do
+            runs=$(gh api \
+              "repos/${GITHUB_REPOSITORY}/actions/runs?head_sha=${SOURCE_SHA}&per_page=100" \
+              --jq '.workflow_runs[] | select(.name == "CI" or .name == "Docs") | [.name,.status,.conclusion] | @tsv')
+
+            ci_status=$(printf '%s\n' "$runs" | awk -F '\t' '$1 == "CI" {print $2}' | head -1)
+            ci_conclusion=$(printf '%s\n' "$runs" | awk -F '\t' '$1 == "CI" {print $3}' | head -1)
+            docs_status=$(printf '%s\n' "$runs" | awk -F '\t' '$1 == "Docs" {print $2}' | head -1)
+            docs_conclusion=$(printf '%s\n' "$runs" | awk -F '\t' '$1 == "Docs" {print $3}' | head -1)
+
+            if [[ "$ci_status" == "completed" && "$docs_status" == "completed" ]]; then
+              if [[ "$ci_conclusion" == "success" && "$docs_conclusion" == "success" ]]; then
+                echo "Required CI and Docs runs succeeded for ${SOURCE_SHA}."
+                exit 0
+              fi
+
+              echo "::error::Required checks failed for ${SOURCE_SHA}: CI=${ci_conclusion}, Docs=${docs_conclusion}"
+              exit 1
+            fi
+
+            echo "Waiting for CI and Docs: CI=${ci_status:-missing}, Docs=${docs_status:-missing}"
+            sleep 20
+          done
+
+          echo "::error::Timed out waiting for required CI and Docs runs for ${SOURCE_SHA}."
+          exit 1
+
+      - name: Resolve release version
+        id: version
+        uses: actions/github-script@v7
+        env:
+          SOURCE_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const sha = process.env.SOURCE_SHA;
+
+            const tags = await github.paginate(github.rest.repos.listReleases, {
+              owner, repo, per_page: 100
+            });
+            const stable = tags
+              .map(release => /^v(\d+)\.(\d+)\.(\d+)$/.exec(release.tag_name))
+              .filter(Boolean)
+              .map(match => match.slice(1).map(Number))
+              .sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+
+            let current = stable.length ? stable[stable.length - 1] : null;
+            const base = current ? `${current.join('.')}` : null;
+            const rank = { none: 0, patch: 1, minor: 2, major: 3 };
+
+            let rawBump = 'none';
+            let baseSha = null;
+            let commits = [];
+
+            if (base) {
+              const tag = `v${base}`;
+              const comparison = await github.rest.repos.compareCommitsWithBasehead({
+                owner, repo, basehead: `${tag}...${sha}`, per_page: 100
+              });
+              commits = comparison.data.commits;
+            } else {
+              const response = await github.rest.repos.getCommit({ owner, repo, ref: sha });
+              commits = await github.paginate(github.rest.repos.listCommits, {
+                owner, repo, sha, per_page: 100
+              });
+            }
+
+            const classifyTitle = (title) => {
+              const text = String(title || '').trim();
+              const match = /^([a-z]+)(\([^\r\n()]+\))?(!)?:\s.+$/.exec(text);
+              if (!match) {
+                if (/BREAKING CHANGE:/i.test(text)) return 'major';
+                return 'none';
+              }
+              if (match[3]) return 'major';
+              if (/BREAKING CHANGE:/i.test(text)) return 'major';
+              if (match[1] === 'feat') return 'minor';
+              if (['fix', 'perf', 'revert'].includes(match[1])) return 'patch';
+              return 'none';
+            };
+
+            for (const commit of commits) {
+              const subject = String(commit.commit.message).split('\n')[0];
+              const associated = await github.rest.repos.listPullRequestsAssociatedWithCommit({
+                owner, repo, commit_sha: commit.sha
+              });
+
+              let bump = classifyTitle(subject);
+              for (const pr of associated.data) {
+                const labels = pr.labels.map(label => label.name);
+                const titleBump = classifyTitle(pr.title);
+
+                if (labels.includes('breaking')) bump = 'major';
+                else if (labels.includes('enhancement') && rank[bump] < rank.minor) bump = 'minor';
+                else if (labels.includes('version-update:semver-major')) bump = 'major';
+                else if (labels.includes('version-update:semver-minor') && rank[bump] < rank.minor) bump = 'minor';
+                else if (labels.includes('version-update:semver-patch') && rank[bump] < rank.patch) bump = 'patch';
+
+                if (rank[titleBump] > rank[bump]) bump = titleBump;
+              }
+
+              if (rank[bump] > rank[rawBump]) rawBump = bump;
+            }
+
+            if (rawBump === 'none') {
+              core.info(`No release-worthy changes since ${base || 'repository start'}.`);
+              core.setOutput('create', 'false');
+              core.setOutput('source_sha', sha);
+              return;
+            }
+
+            let effective = rawBump;
+            let next;
+            if (!current) {
+              next = [0, 1, 0];
+            } else {
+              if (current[0] === 0) {
+                if (rawBump === 'major') effective = 'minor';
+                else if (rawBump === 'minor') effective = 'patch';
+              }
+
+              next = [...current];
+              if (effective === 'major') next = [current[0] + 1, 0, 0];
+              else if (effective === 'minor') next = [current[0], current[1] + 1, 0];
+              else next = [current[0], current[1], current[2] + 1];
+            }
+
+            const version = next.join('.');
+            const tag = `v${version}`;
+
+            if (await github.rest.repos.getReleaseByTag({ owner, repo, tag }).then(() => true, () => false)) {
+              core.info(`Release ${tag} already exists; rerun is a no-op.`);
+              core.setOutput('create', 'false');
+              core.setOutput('source_sha', sha);
+              return;
+            }
+
+            core.setOutput('create', 'true');
+            core.setOutput('tag', tag);
+            core.setOutput('version', version);
+            core.setOutput('source_sha', sha);
+            core.setOutput('bump', effective);
+
+      - name: Build Splash subproject package
+        if: steps.version.outputs.create == 'true'
+        env:
+          SOURCE_SHA: ${{ steps.version.outputs.source_sha }}
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/package-splash.sh \
+            --commit "$SOURCE_SHA" \
+            --version "$RELEASE_VERSION" \
+            --output-dir dist
+
+      - name: Create immutable GitHub Release
+        if: steps.version.outputs.create == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SOURCE_SHA: ${{ steps.version.outputs.source_sha }}
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+          RELEASE_BUMP: ${{ steps.version.outputs.bump }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          cat > dist/RELEASE_NOTES.md <<EOF
+          Splash $RELEASE_VERSION ($RELEASE_BUMP)
+
+          Source: $SOURCE_SHA
+
+          Supported WinCC OA versions: 3.21, 3.22
+
+          Downloads:
+          - splash-$RELEASE_VERSION.zip
+          - SHA256SUMS.txt
+          EOF
+
+          gh release create "$RELEASE_TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$SOURCE_SHA" \
+            --title "Splash $RELEASE_VERSION" \
+            --notes-file dist/RELEASE_NOTES.md \
+            dist/splash-$RELEASE_VERSION.zip \
+            dist/SHA256SUMS.txt \
+            dist/package-manifest.json

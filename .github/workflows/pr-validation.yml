@@ -1,0 +1,90 @@
+name: PR Validation
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: write
+
+jobs:
+  conventional-title:
+    name: Conventional PR title
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch Dependabot metadata
+        if: github.event.pull_request.user.login == 'dependabot[bot]'
+        id: dependabot-metadata
+        uses: dependabot/fetch-metadata@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Apply Dependabot SemVer label
+        if: github.event.pull_request.user.login == 'dependabot[bot]'
+        uses: actions/github-script@v7
+        env:
+          UPDATE_TYPE: ${{ steps.dependabot-metadata.outputs.update-type }}
+        with:
+          script: |
+            const labels = context.payload.pull_request.labels.map(label => label.name);
+            const updateType = process.env.UPDATE_TYPE;
+            const semverLabel = updateType === 'version-update:semver-major'
+              ? 'version-update:semver-major'
+              : updateType === 'version-update:semver-minor'
+                ? 'version-update:semver-minor'
+                : updateType === 'version-update:semver-patch'
+                  ? 'version-update:semver-patch'
+                  : null;
+
+            if (semverLabel && !labels.includes(semverLabel)) {
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.payload.pull_request.number,
+                labels: [semverLabel]
+              });
+            }
+
+      - name: Validate title and Dependabot metadata
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const title = String(pr.title || '').trim();
+            const conventional = /^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([^\r\n()]+\))?(!)?:\s.+$/;
+            const isDependabot = pr.user && pr.user.type === 'Bot' && pr.user.login === 'dependabot[bot]';
+
+            if (isDependabot) {
+              core.info('Dependabot PR: Conventional title is not required; SemVer labels determine the release bump.');
+              return;
+            }
+
+            if (!title) {
+              core.setFailed('PR title is empty; expected a Conventional Commit title.');
+              return;
+            }
+
+            if (!conventional.test(title)) {
+              core.setFailed(
+                `PR title must follow Conventional Commits. ` +
+                `Expected "feat(scope): subject", "fix: subject", or a supported ! breaking form. Got: "${title}".`
+              );
+              return;
+            }
+
+            core.notice(`Valid Conventional PR title: ${title}`);
+
+  required:
+    name: PR Validation - Required
+    needs: conventional-title
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - name: Require title validation
+        run: |
+          if [ "${{ needs.conventional-title.result }}" != "success" ]; then
+            echo "::error::Conventional PR title validation failed"
+            exit 1
+          fi

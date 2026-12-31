@@ -45,6 +45,29 @@ for the current status and local execution instructions.
 
 ---
 
+## Releases and development workflow
+
+Releases follow the repository's documented Direct-`main` SemVer process.
+Before changing PR titles, merge labels, or release automation, read
+[`DevOpsPlan.md`](DevOpsPlan.md). PR titles are validated as Conventional
+Commit titles and determine patch, minor, or major release bumps.
+
+## Download and install a released package
+
+Published releases contain the `src/Splash` subproject as an installable ZIP
+archive, a SHA-256 checksum file, and a JSON package manifest. The manifest
+records the source commit and supported WinCC OA versions.
+
+Download the latest stable release from
+<https://github.com/winccoa-tools-pack/winccoa-native-gui-test-framework/releases>.
+No GitHub Packages authentication is required; verify the ZIP with
+`SHA256SUMS.txt`, then extract `Splash/` as a WinCC OA subproject.
+
+Release assets are immutable. Rerunning the release workflow for the same source
+commit does not create or replace a duplicate release.
+
+---
+
 ## Repository layout
 
 - [src/Splash](src/Splash): Main framework source
