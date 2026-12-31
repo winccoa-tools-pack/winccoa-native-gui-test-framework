@@ -19,6 +19,7 @@
 #uses "classes/splash/OaGuiTestScreenCapture"
 #uses "classes/splash/SplashGuidedMacroRecorder"
 #uses "classes/splash/SplashTeachMode"
+#uses "classes/splash/SplashVersion"
 
 #uses "classes/splash/shapes/GuiTestShape"
 #uses "classes/SplashVp"
@@ -66,6 +67,27 @@ class OaGuiTest : OaTest
   {
     if (OaTest::setUp())
       return -1;
+
+    mapping version = SplashVersion::checkInstalledVersion();
+    const eSplashVersionStatus status =
+      (eSplashVersionStatus)(int)version["status"];
+    const string message = SplashVersion::statusMessage(
+                             status, (string)version["version"], (string)version["latest"]);
+
+    if (status == eSplashVersionStatus::splashVersionDeprecated &&
+        !(bool)version["allowed"])
+    {
+      this.abort(message + " Set allowDeprecatedVersion=1 explicitly in " +
+                 "[winccoa-tools-pack-splash] to continue at your own risk.");
+      return -1;
+    }
+
+    if (status == eSplashVersionStatus::splashVersionUnknown)
+      this.warning(message);
+    else if (status == eSplashVersionStatus::splashVersionObsolete)
+      this.warning(message);
+    else
+      this.info(message);
 
     waitForPanelInit();
 
@@ -517,7 +539,10 @@ class OaGuiTest : OaTest
     @brief Sets a VP prefix used for reference lookup.
     @param vpPrefix Prefix prepended to VP identifiers.
   */
-  protected void setVpPrefix(const string &vpPrefix) { this.vpPrefix = vpPrefix; }
+  protected void setVpPrefix(const string &vpPrefix)
+  {
+    this.vpPrefix = vpPrefix;
+  }
 
   /**
     @brief Validates all panel shapes against a stored VP reference.
@@ -884,7 +909,7 @@ class OaGuiTest : OaTest
 
     const bool teachMode = !isFunctionDefined(macroName) ||
                            SplashTeachMode::inputMacroTeachEnabled(isDbgFlag("splash.teachMode"),
-                             isDbgFlag("splash.teachInputMacros"));
+                               isDbgFlag("splash.teachInputMacros"));
 
     if (teachMode)
     {

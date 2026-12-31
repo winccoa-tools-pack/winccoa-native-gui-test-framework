@@ -12,6 +12,7 @@
 #uses "classes/splash/SplashFileWatcherPath"
 #uses "classes/splash/SplashGuidedMacroRecorder"
 #uses "classes/splash/SplashTeachMode"
+#uses "classes/splash/SplashVersion"
 
 /**
   @brief Global expected by Splash::getStateFromString; no callbacks enabled.
@@ -260,6 +261,40 @@ class TstSplash : OaTest
                     "Collect leaf directory");
 
     rmdir(root, TRUE);
+    return 0;
+  }
+
+  /**
+    @test Installed Splash version metadata and resource URLs are usable.
+    @AIgeneratedHelpContent
+  */
+  public int testSplashVersionMetadata()
+  {
+    this.assertTrue(SplashVersion::hasVersionMetadata(),
+                    "Installed metadata is valid SemVer");
+    this.assertEqual(SplashVersion::getInstalledVersion(), "0.1.0",
+                     "Installed version matches packaged metadata");
+    this.assertTrue(SplashVersion::getReleasesUrl().contains("/releases"),
+                    "Release URL points to GitHub Releases");
+    this.assertTrue(SplashVersion::getHelpUrl().contains("github.io"),
+                    "Help URL points to published documentation");
+    this.assertTrue(SplashVersion::getChangelogUrl().contains("releases"),
+                    "Changelog URL points to release history");
+
+    this.assertEqual((int)SplashVersion::resolveStatus("0.1.0", "0.1.0",
+                     "0.0.8", "0.0.5"),
+                     (int)splashVersionCurrent, "Current version");
+    this.assertEqual((int)SplashVersion::resolveStatus("0.1.1", "0.2.0",
+                     "0.1.0", "0.0.5"),
+                     (int)splashVersionOutdated, "Outdated version");
+    this.assertEqual((int)SplashVersion::resolveStatus("0.0.9", "0.2.0",
+                     "0.1.0", "0.0.5"),
+                     (int)splashVersionObsolete, "Obsolete version");
+    this.assertEqual((int)SplashVersion::resolveStatus("0.0.4", "0.2.0",
+                     "0.1.0", "0.0.5"),
+                     (int)splashVersionDeprecated, "Deprecated version");
+    this.assertEqual((int)SplashVersion::resolveStatus("unknown", "0.2.0"),
+                     (int)splashVersionUnknown, "Unknown version");
     return 0;
   }
 
