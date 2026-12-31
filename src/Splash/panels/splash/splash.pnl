@@ -14,6 +14,13 @@ PANEL,-1 -1 1301 766 N "WF_PanelBackground" 0
   tTestScripts.addColumn(\"files\");
   tTestScripts.addColumn(\"params\");
 
+  mapping splashVersion = SplashVersion::checkInstalledVersion();
+  const eSplashVersionStatus status =
+    (eSplashVersionStatus)(int)splashVersion[\"status\"];
+  txtSplashVersion.text = SplashVersion::statusMessage(
+    status, (string)splashVersion[\"version\"],
+    (string)splashVersion[\"latest\"]);
+
   rebuildTree();
   startFileWatcher();
 }
@@ -126,6 +133,7 @@ addDynToTree(dyn_string &dsFiles, bool bPanelsOnly = FALSE)
 E "#uses \"classes/splash/ErrorHdl/OaLogger\"
 #uses \"classes/splash/Splash\"
 #uses \"classes/splash/SplashFileWatcherPath\"
+#uses \"classes/splash/SplashVersion\"
 #event selectionChanged(string sFile, string sParams, string sTC)
 #event splashStateChange(eSplash splashState)
 
@@ -750,6 +758,22 @@ LANG:10001 7 Refresh
 "main()
 {
   rebuildTree();
+
+  dyn_string resources = makeDynString(
+    "PUSH_BUTTON, Releases, 1, 1",
+    "PUSH_BUTTON, Download and activation, 2, 1",
+    "PUSH_BUTTON, Help, 3, 1",
+    "PUSH_BUTTON, Changelog, 4, 1");
+  int answer;
+  popupMenu(resources, answer);
+
+  switch (answer)
+  {
+    case 1: openUrl(SplashVersion::getReleasesUrl()); break;
+    case 2: openUrl(SplashVersion::getDownloadUrl()); break;
+    case 3: openUrl(SplashVersion::getHelpUrl()); break;
+    case 4: openUrl(SplashVersion::getChangelogUrl()); break;
+  }
 }" 0
  E E E
 20 23
@@ -779,6 +803,32 @@ LANG:10001 10 Teach mode
 2
 LANG:10000 0 
 LANG:10001 0 
+E E
+0 0 0 0 0
+2 24
+"txtSplashVersion"
+"WF"
+1 820 650 E E E 1 E 1 E N "_WindowText" E N "_Transparent" E E
+ E E
+24 0 0 0 0 0
+E E E
+0
+1
+LANG:10000 0
+
+1
+"layoutAlignment" "AlignRight"
+2
+LANG:10000 43 Noto Sans,-1,12,5,400,0,0,0,0,0,0,0,0,0,0,1
+LANG:10001 43 Noto Sans,-1,12,5,400,0,0,0,0,0,0,0,0,0,0,1
+0  820 650 1230 690
+0 2 2 "0s" 0 0 0 192 0 0  820 650 1
+2
+LANG:10000 43 Noto Sans,-1,12,5,400,0,0,0,0,0,0,0,0,0,0,1
+LANG:10001 43 Noto Sans,-1,12,5,400,0,0,0,0,0,0,0,0,0,0,1
+0 1
+LANG:10000 0
+LANG:10001 0
 E E
 0 0 0 0 0
 0

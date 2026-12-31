@@ -2,6 +2,28 @@
 
 Splash GUI tests follow the WinCC OA `OaTest` concept.
 
+## Splash version and updates
+
+Splash displays the loaded package version and a version status in the Splash
+control panel. The Refresh button opens Resources for GitHub Releases,
+activation/download guidance, published help, and release history.
+
+Configure version thresholds in `[winccoa-tools-pack-splash]`:
+
+```ini
+[winccoa-tools-pack-splash]
+latestVersion = "0.2.0"
+obsoleteBefore = "0.1.0"
+deprecatedBefore = "0.0.5"
+allowDeprecatedVersion = 0
+```
+
+A current version is at or above `latestVersion`. Older versions below
+`obsoleteBefore` are obsolete; versions at or below `deprecatedBefore` are
+deprecated. Deprecated versions abort `OaGuiTest` setup unless
+`allowDeprecatedVersion = 1` is set explicitly. The default remains safe and
+does not silently permit legacy use.
+
 ## Recording safety
 
 **ALL USER INPUT MAY BE RECORDED. DO NOT ENTER PASSWORDS, PERSONAL DATA, OR SECRETS.**

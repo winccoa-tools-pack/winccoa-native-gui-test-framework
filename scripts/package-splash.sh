@@ -62,6 +62,9 @@ mkdir -p "$package_root"
 git -C "$repo_root" archive --format=tar "$source_commit:src/Splash" |
   tar -xf - -C "$package_root"
 
+mkdir -p "$package_root/data/splash"
+printf '%s\n' "$version" > "$package_root/data/splash/version.txt"
+
 cat > "$package_root/$manifest_name" <<EOF
 {
   "package": "Splash",
