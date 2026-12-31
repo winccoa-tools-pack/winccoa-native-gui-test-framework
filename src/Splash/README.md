@@ -19,6 +19,19 @@ from CTL Doxygen comments; this README is the help **main page**.
 
 For a longer walkthrough, see [docs/usage.md](docs/usage.md).
 
+**ALL USER INPUT MAY BE RECORDED. DO NOT ENTER PASSWORDS, PERSONAL DATA, OR SECRETS.**
+Splash requires consent before recording; see [Recording safety](docs/usage.md#recording-safety).
+
+Panel validation screenshots can be enabled with
+`-dbg splash.capturePanelAtValidation`; see
+[Failure captures](docs/usage.md#failure-captures).
+Per-shape screenshots are available separately with
+`-dbg splash.captureShapeAtValidation`.
+
+VP reference teaching and input-macro teaching can be enabled independently.
+The legacy `splash.teachMode` flag continues to enable both; see
+[Independent teach capabilities](docs/usage.md#independent-teach-capabilities).
+
 Splash GUI tests are based on the WinCC OA `OaTest` class and therefore follow the WinCC OA Test concept.
 
 Execution options:
@@ -98,7 +111,26 @@ TBD
 
 ### Code coverage
 
-TBD
+Run the `suite_unit` TestFramework configuration with `CTRL_COVERAGE` enabled.
+The unit suite writes `CovRep_*.xml` coverage reports. Merge and filter those
+reports to the Splash implementation sources with:
+
+```sh
+npx --yes @winccoa-tools-pack/npm-winccoa-ctrl-coverage@0.1.4 \
+  tests/WinCC_OA_Test \
+  --root "$PWD" \
+  --include "src/Splash/**" \
+  --exclude "tests/**" \
+  --sources src/Splash \
+  --json coverage.json \
+  --cobertura cobertura.xml \
+  --markdown coverage.md
+```
+
+Markdown is suitable for GitHub step summaries and pull-request reports. JSON
+provides stable machine-readable counts, while Cobertura integrates with common
+coverage viewers. Files listed under `untested` are not included in coverage
+rates; they identify scripts with no loaded coverage data.
 
 ### Documentation
 

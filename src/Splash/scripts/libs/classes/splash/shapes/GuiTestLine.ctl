@@ -3,12 +3,17 @@
   SPDX-License-Identifier: MIT
 */
 
-#uses "classes/splash/shapes/GuiTestShape"
+#uses "classes/splash/shapes/GuiTestLineBase"
 
 //-----------------------------------------------------------------------------
-/** Line shape
+/**
+  @brief Line shape - customization point for projects.
+  @details Add or override members of GuiTestLineBase here.
+  A project can shadow this file with its own copy to
+  change the compared attributes.
+  @AIgeneratedHelpContent
 */
-class GuiTestLine : GuiTestShape
+class GuiTestLine : GuiTestLineBase
 {
 //-----------------------------------------------------------------------------
 //@public members
@@ -17,49 +22,18 @@ class GuiTestLine : GuiTestShape
   /**
     @brief Creates a wrapper for one panel shape instance.
     @param testShape Shape object to inspect and validate.
+    @AIgeneratedHelpContent
   */
-  public GuiTestLine(const shape/*<"???">*/ &testShape)
+  public GuiTestLine(const shape &testShape) :
+    GuiTestLineBase(testShape)
   {
-    this.testShape = testShape;
   }
 
-  //---------------------------------------------------------------------------
-  /** Returns current values of usefull attributes.
-    @return Mapping with current shape attributes.
-    @note key must be string and values string|number|bools
-  */
-  public mapping getCurrentAttributes()
-  {
+//-----------------------------------------------------------------------------
+//@protected members
+//-----------------------------------------------------------------------------
 
-    anytype visible, enabled, armed, selected;;
-    anytype x, y, w, h;
-    anytype rotation;
-    anytype border, dashBackCol;
-
-    getValue(this.testShape,
-             "visible", visible,
-             "enabled", enabled,
-             "position", x, y,
-             "size", w, h,
-             "armed", armed,
-             "border", border,
-             "dashBackCol", dashBackCol,
-             "rotation", rotation,
-             "selected", selected);
-
-    return makeMapping(
-             "visible", visible,
-             "enabled", enabled,
-             "position.x", x,
-             "position.y", y,
-             "size.w", w,
-             "size.h", h,
-             "armed", armed,
-             "border", border,
-             "dashBackCol", dashBackCol,
-             "rotation", rotation,
-             "selected", selected
-           );
-  }
-
+//-----------------------------------------------------------------------------
+//@private members
+//-----------------------------------------------------------------------------
 };

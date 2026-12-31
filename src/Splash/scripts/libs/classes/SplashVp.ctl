@@ -6,6 +6,7 @@
 
 
 #uses "classes/json/JsonFile"
+#uses "classes/splash/SplashTeachMode"
 #uses "oaGuiTestShapes"
 
 //--------------------------------------------------------------------------------
@@ -16,7 +17,35 @@
 class SplashVp
 {
 
-  public static bool teachMode = isDbgFlag("splash.teachMode");
+  public static bool teachMode = SplashTeachMode::vpUpdatesEnabled(
+                                   isDbgFlag("splash.teachMode"), isDbgFlag("splash.teachVpReferences"));
+  public static bool keepArtifacts = isDbgFlag("splash.keepArtifacts");
+  public static string artifactRunId = keepArtifacts ?
+                                       formatTime("%Y%m%d_%H%M%S", getCurrentTime()) :
+                                       "";
+
+  //------------------------------------------------------------------------------
+  /**
+    @brief Configures isolated VP artifact storage.
+    @param enabled TRUE to keep generated VPs outside committed references.
+    @param runId Optional run directory name.
+  */
+  public static void setArtifactMode(const bool enabled,
+                                     const string runId = "")
+  {
+    keepArtifacts = enabled;
+
+    if (!enabled)
+    {
+      artifactRunId = "";
+      return;
+    }
+
+    artifactRunId = runId;
+
+    if (artifactRunId.isEmpty())
+      artifactRunId = formatTime("%Y%m%d_%H%M%S", getCurrentTime());
+  }
 
   //------------------------------------------------------------------------------
   /**
@@ -26,11 +55,23 @@ class SplashVp
   */
   public SplashVp(string vpId = "", vector<shape> shapes = NULL)
   {
+    ignoredAttributes = makeMapping();
+
     if (!vpId.isEmpty())
     {
       this.id = vpId;
       this.shapes = shapes;
     }
+  }
+
+  //------------------------------------------------------------------------------
+  /**
+    @brief Configures shape-specific attributes to ignore in VP capture and comparison.
+    @param ignored Shape names mapped to dynamic attribute names.
+  */
+  public void setIgnoredAttributes(const mapping &ignored)
+  {
+    ignoredAttributes = ignored;
   }
 
   //------------------------------------------------------------------------------
@@ -71,7 +112,10 @@ class SplashVp
       for (int i = 0; i < shapes.count(); i++)
       {
         const shape sh = shapes.at(i);
-        map[getNamePathOfShape(sh)] = guiTestGetCurrentAttributes(sh);
+        const string shapeName = getNamePathOfShape(sh);
+        mapping attributes = guiTestGetCurrentAttributes(sh);
+        filterIgnoredAttributes(shapeName, attributes);
+        map[shapeName] = attributes;
       }
 
       content = makeMapping("id", this.id, "shapes", map);
@@ -115,7 +159,57 @@ class SplashVp
   */
   public mapping getShapesAndAttributes()
   {
-    return content.value("shapes");
+    mapping vpShapes = content.value("shapes");
+
+    for (uint i = 0; i < vpShapes.count(); i++)
+    {
+      const string shapeName = vpShapes.keyAt(i);
+      mapping attributes = vpShapes.value(shapeName);
+      filterIgnoredAttributes(shapeName, attributes);
+      vpShapes[shapeName] = attributes;
+    }
+
+    return vpShapes;
+  }
+
+  //------------------------------------------------------------------------------
+  /**
+    @brief Removes configured dynamic attributes from a shape mapping.
+    @param shapeName Shape name used as the exclusion key.
+    @param attributes Shape attribute mapping modified in place.
+  */
+  public static mapping applyIgnoredAttributes(const mapping &attributes,
+      const string &shapeName,
+      const mapping &ignored)
+  {
+    mapping result = attributes;
+    dyn_string excludedShapes;
+    dynAppend(excludedShapes, "*");
+    dynAppend(excludedShapes, shapeName);
+
+    for (int i = 1; i <= dynlen(excludedShapes); i++)
+    {
+      if (!ignored.contains(excludedShapes[i]))
+        continue;
+
+      dyn_string excludedAttributes = ignored.value(excludedShapes[i]);
+
+      for (int j = 1; j <= dynlen(excludedAttributes); j++)
+        mappingRemove(result, excludedAttributes[j]);
+    }
+
+    return result;
+  }
+
+  //------------------------------------------------------------------------------
+  /**
+    @brief Applies shape-specific ignored attributes to an instance attribute mapping.
+  */
+  protected void filterIgnoredAttributes(const string &shapeName,
+                                         mapping &attributes)
+  {
+    attributes = applyIgnoredAttributes(attributes, shapeName,
+                                        ignoredAttributes);
   }
 
   //------------------------------------------------------------------------------
@@ -136,6 +230,8 @@ class SplashVp
   protected string id;
   /** Shapes used to build or validate VP content. */
   protected vector<shape> shapes;
+  /** Shape-specific attributes excluded from VP capture and comparison. */
+  protected mapping ignoredAttributes;
 
 
   //------------------------------------------------------------------------------
@@ -145,6 +241,10 @@ class SplashVp
   */
   protected string getMetaRelPath()
   {
+    if (keepArtifacts)
+      return "splash/artifacts/" + artifactRunId + "/vps/" +
+             this.id + ".json";
+
     return "splash/VPs/" + this.id + ".json";
   }
 };

@@ -3,49 +3,37 @@
   SPDX-License-Identifier: MIT
 */
 
-#uses "classes/splash/shapes/GuiTestShape"
+#uses "classes/splash/shapes/GuiTestSpacerBase"
 
+//-----------------------------------------------------------------------------
 /**
-  @brief Wrapper for a WinCC OA SPACER shape.
+  @brief Spacer wrapper - customization point for projects.
+  @details Add or override members of GuiTestSpacerBase here.
+  A project can shadow this file with its own copy to
+  change the compared attributes.
   @AIgeneratedHelpContent
 */
-class GuiTestSpacer : GuiTestShape
+class GuiTestSpacer : GuiTestSpacerBase
 {
+//-----------------------------------------------------------------------------
 //@public members
+//-----------------------------------------------------------------------------
+  //---------------------------------------------------------------------------
+  /**
+    @brief Creates a wrapper for one panel shape instance.
+    @param testShape Shape object to inspect and validate.
+    @AIgeneratedHelpContent
+  */
+  public GuiTestSpacer(const shape &testShape) :
+    GuiTestSpacerBase(testShape)
+  {
+  }
 
+//-----------------------------------------------------------------------------
 //@protected members
+//-----------------------------------------------------------------------------
 
+//-----------------------------------------------------------------------------
 //@private members
-
-//@public functions
-
-  /**
-    @brief Creates a wrapper for one panel spacer.
-    @param testShape Live SPACER shape to inspect.
-  */
-  public GuiTestSpacer(const shape &testShape)
-  {
-    this.testShape = testShape;
-  }
-
-  /**
-    @brief Returns the spacer's visibility and geometry.
-    @return Mapping containing the supported SPACER attributes.
-  */
-  public mapping getCurrentAttributes()
-  {
-    bool visible;
-    int x, y, width, height;
-
-    getValue(this.testShape,
-             "visible", visible,
-             "position", x, y,
-             "size", width, height);
-
-    return makeMapping("visible", visible,
-                       "position.x", x,
-                       "position.y", y,
-                       "size.w", width,
-                       "size.h", height);
-  }
+//-----------------------------------------------------------------------------
 };

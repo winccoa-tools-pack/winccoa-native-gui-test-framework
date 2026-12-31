@@ -7,6 +7,7 @@
 
 //--------------------------------------------------------------------------------
 // used libraries (#uses)
+#uses "classes/projectEnvironment/ProjEnvComponent"
 #uses "classes/testFramework/testProject/TfTestProject"
 
 //--------------------------------------------------------------------------------
@@ -19,6 +20,9 @@ class HookTfTestProject : TfTestProject
 //--------------------------------------------------------------------------------
 //@protected members
 //--------------------------------------------------------------------------------
+
+  /** GEDI process used by the optional IDE session. @AIgeneratedHelpContent */
+  protected ProjEnvComponent gedi = new ProjEnvComponent(UI_COMPONENT);
 
   protected dyn_string _getDefaultSubProjects()
   {
@@ -95,5 +99,50 @@ class HookTfTestProject : TfTestProject
     }
 
     return 0;
+  }
+  /**
+    @brief Starts GEDI for an IDE-enabled local test project.
+    @AIgeneratedHelpContent
+  */
+  protected int _afterStarted()
+  {
+    int rc = TfTestProject::_afterStarted();
+
+    if (rc)
+      return rc;
+
+    if (this.isLocalProject && getenv("startIDE") == "true")
+    {
+      dyn_string arguments = makeDynString("-m", "gedi", "-user", "root:");
+
+      if (!this.isProjWithDb(_packageSelection))
+        dynAppend(arguments, "-n");
+
+      gedi.setProj(this.getId());
+      gedi.setOptions(arguments);
+      gedi.setAsync(TRUE);
+      gedi.setDetached(TRUE);
+      gedi.start();
+    }
+
+    return 0;
+  }
+
+  /**
+    @brief Pauses before test managers run during an IDE session.
+    @AIgeneratedHelpContent
+  */
+  protected int _beforeStartTestManagers()
+  {
+    if (this.isLocalProject && getenv("startIDE") == "true")
+    {
+      ProjEnvComponent pausePanel = new ProjEnvComponent(UI_COMPONENT);
+      pausePanel.setOptions(makeDynString("-p", "OaTest/pause.pnl", "-n"));
+      pausePanel.setProj(this.getId());
+      pausePanel.start();
+      gedi.stop();
+    }
+
+    return TfTestProject::_beforeStartTestManagers();
   }
 };

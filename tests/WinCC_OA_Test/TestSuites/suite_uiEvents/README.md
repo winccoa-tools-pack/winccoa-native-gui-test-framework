@@ -82,18 +82,18 @@ It adapts the current UiFiles HSP `newUnitTest.ctl` structure and uses
 - `testInitialization`: all eight initialization records in creation order.
 - `testLeftClicks`: no modifier, Ctrl, and Ctrl+Alt; release event fields.
 - `testPressRelease`: left press/release order, including modifiers on press
-	and no modifiers on release; held-button names must agree with bitmasks.
+ and no modifiers on release; held-button names must agree with bitmasks.
 - `testRightClicks`: no modifier and Ctrl; only the right-press callback.
 - `testTableCell`: row 1, column Forename, value Martin, in exact record order.
 - `testTabs`: mouse selection and right-arrow navigation, each followed by
-	the RP2 button's actual prefix/JSON callback pair.
+ the RP2 button's actual prefix/JSON callback pair.
 - `skipTextClipboardFocus` (deactivated, was `testTextClipboardFocus`):
-	keyboard entry, select-all/copy/paste shortcuts, four ordered focus
-	transitions and exact pasted-text verification. Behavior differs between
-	WinCC OA 3.21 and 3.22; see
-	[#56](https://github.com/winccoa-tools-pack/winccoa-native-gui-test-framework/issues/56).
+ keyboard entry, select-all/copy/paste shortcuts, four ordered focus
+ transitions and exact pasted-text verification. Behavior differs between
+ WinCC OA 3.21 and 3.22; see
+ [#56](https://github.com/winccoa-tools-pack/winccoa-native-gui-test-framework/issues/56).
 - `testNativeDoubleClick`: actual native `MouseButtonDblClick`, not two
-	ordinary clicks or a manually invoked callback.
+ ordinary clicks or a manually invoked callback.
 
 Each action starts with the fixture's clear button. Bounded waits check exact
 list sizes; adjacent prefix/JSON pairs are decoded and checked individually.
@@ -158,15 +158,15 @@ Run touch scripts with `-touch -style fusion` against the existing live project;
 do not restart CtrlTF or edit configuration.
 
 - [Single-touch behavior](sub_uiEvents/scripts/tests/panels/touchEvents.ctl):
-	tap, double-tap, explicit press/release and long press; 44 assertions.
+ tap, double-tap, explicit press/release and long press; 44 assertions.
 - [Multitouch behavior](sub_uiEvents/scripts/tests/panels/multiTouchEvents.ctl):
-	native spread/pinch zoom and one-/two-finger swipe payloads; 18 assertions.
+ native spread/pinch zoom and one-/two-finger swipe payloads; 18 assertions.
 - [Frame contracts](sub_uiEvents/scripts/tests/libs/classes/SplashTouchFrames.ctl):
-	framing, validation and injected-failure cleanup; 161 assertions.
+ framing, validation and injected-failure cleanup; 161 assertions.
 - [Runnable tap example](sub_uiEvents/scripts/examples/touchTap.ctl):
-	actual ToolVerification click callback; 5 assertions.
+ actual ToolVerification click callback; 5 assertions.
 - [Runnable spread/pinch example](sub_uiEvents/scripts/examples/touchSpreadPinch.ctl):
-	actual touchSurface zoom callbacks and zoom changes; 8 assertions.
+ actual touchSurface zoom callbacks and zoom changes; 8 assertions.
 
 All five fresh runs on 2026-10-20 report zero failures or aborts. Full log names
 and the unsuppressed missing-pixmap warning are recorded in the guide.
@@ -189,16 +189,16 @@ Native 3.22.0 on 2026-10-19, project `DPE_monitor_test_3.22`:
 
 - Initial five-method run: 108 passed assertions, 0 failed, 0 aborted.
 - Extended eight-method run: 139 passed assertions, 2 failed, 0 aborted,
-	0 known bugs, 0 skipped, 0 instable. These are assertion counts, not cases.
+ 0 known bugs, 0 skipped, 0 instable. These are assertion counts, not cases.
 - Initialization, left/right clicks, modifier press/release, table, both tab
-	navigation paths, and the actual native double-click callback passed.
+ navigation paths, and the actual native double-click callback passed.
 - Remaining failures are both in `testTextClipboardFocus`: expected five
-	records but received three, and the exact expected record sequence differs.
-	Actual: `focus in: TEXT_LEFT`, `focus out: TEXT_LEFT`,
-	`Textfield_RIGHT, Value is: ` (empty). TEXT_RIGHT reports enabled and visible,
-	but no focus-in/out records arrive and paste is not verified. Using the
-	legacy `(50,50)` editor click did not fix it. This is an unresolved native
-	interaction limitation, not a passing clipboard test or a suppressed failure.
+ records but received three, and the exact expected record sequence differs.
+ Actual: `focus in: TEXT_LEFT`, `focus out: TEXT_LEFT`,
+ `Textfield_RIGHT, Value is:` (empty). TEXT_RIGHT reports enabled and visible,
+ but no focus-in/out records arrive and paste is not verified. Using the
+ legacy `(50,50)` editor click did not fix it. This is an unresolved native
+ interaction limitation, not a passing clipboard test or a suppressed failure.
 
 Drag/drop, geometry, appearance and screenshot comparisons are not enabled.
 RegisterPanel1's absent `SELECTION_LIST1` remains unchanged. Physical DPI,

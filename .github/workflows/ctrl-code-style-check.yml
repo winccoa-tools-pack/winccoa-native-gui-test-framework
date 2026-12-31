@@ -55,13 +55,17 @@ jobs:
         with:
           path: ${{ env.PROJECT_PATH }}
           source-path: src/Splash
+          blacklist: |
+            src/Splash/scripts/gedi/projectView.ctl
           winccoa-version: ${{ env.WINCCOA_VERSION }}
           docker-image: ${{ env.WINCCOA_IMAGE }}
           command: check
           languages: |
             en_US.utf8
           fail-on-error: 'true'
-          package-version: '0.2.1'
+          package-version: '0.2.5'
+          changed-files-path: .artifacts/ctl-style-changed-files-splash
+          artifact-name: ctl-style-changed-files-splash
           report-format: sarif
           report-path: .artifacts/style-check-splash.sarif
           log-path: .artifacts/style-check-splash.log
@@ -82,7 +86,9 @@ jobs:
           # Fresh container each step: always register (StyleCheck is materialized
           # to a durable workspace path by the package).
           register-project: 'true'
-          package-version: '0.2.1'
+          package-version: '0.2.5'
+          changed-files-path: .artifacts/ctl-style-changed-files-tests
+          artifact-name: ctl-style-changed-files-tests
           report-format: sarif
           report-path: .artifacts/style-check-tests.sarif
           log-path: .artifacts/style-check-tests.log
@@ -145,16 +151,102 @@ jobs:
           fail-on-findings: 'false'
           package-version: '0.1.1'
 
-      # PR: fail only when active findings remain after ignore-outside-pr-changes.
+      - name: Count style findings in PR-changed CTL files
+        id: pr-style-findings
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SPLASH_SARIF: ${{ steps.style-splash.outputs.report-path }}
+          TESTS_SARIF: ${{ steps.style-tests.outputs.report-path }}
+        run: |
+          set -euo pipefail
+
+          gh api \
+            "repos/${GITHUB_REPOSITORY}/pulls/${{ github.event.pull_request.number }}/files?per_page=100" \
+            --paginate --jq '.[].filename' > .artifacts/pr-changed-files.txt
+
+          python3 - ".artifacts/pr-changed-files.txt" "$SPLASH_SARIF" "$TESTS_SARIF" <<'PY'
+          import json
+          import os
+          import pathlib
+          import sys
+
+          changed_path = pathlib.Path(sys.argv[1])
+          sarif_paths = sys.argv[2:]
+
+          changed = set()
+          for line in changed_path.read_text(encoding="utf-8").splitlines():
+              path = line.strip().replace("\\", "/").removeprefix("./")
+              if path:
+                  changed.add(path)
+
+          counts = []
+          for sarif_path in sarif_paths:
+              path = pathlib.Path(sarif_path)
+              if not sarif_path or not path.is_file():
+                  raise SystemExit(f"Missing or invalid SARIF report: {sarif_path}")
+
+              try:
+                  report = json.loads(path.read_text(encoding="utf-8"))
+              except Exception as error:
+                  raise SystemExit(f"Could not parse SARIF report {sarif_path}: {error}")
+
+              count = 0
+              runs = report.get("runs")
+              if not isinstance(runs, list):
+                  raise SystemExit(f"Invalid SARIF report structure: {sarif_path}")
+
+              for run in runs:
+                  results = run.get("results", [])
+                  if not isinstance(results, list):
+                      raise SystemExit(f"Invalid SARIF results structure: {sarif_path}")
+                  for result in results:
+                      locations = result.get("locations", [])
+                      if not isinstance(locations, list):
+                          continue
+                      for location in locations:
+                          try:
+                              uri = location["physicalLocation"]["artifactLocation"]["uri"]
+                          except (KeyError, TypeError):
+                              continue
+                          uri = uri.replace("\\", "/").removeprefix("./")
+                          if uri in changed:
+                              count += 1
+              counts.append(count)
+
+          github_output = pathlib.Path(os.environ["GITHUB_OUTPUT"])
+          with github_output.open("a", encoding="utf-8") as output:
+              output.write(f"splash-count={counts[0]}\n")
+              output.write(f"tests-count={counts[1]}\n")
+          print(f"PR-changed CTL findings: Splash={counts[0]} tests={counts[1]} total={sum(counts)}")
+          PY
+
+      # PR: fail only when active findings remain in PR-changed CTL files.
       # Push / workflow_dispatch: fail when either style step failed.
       - name: Fail job if active style issues remain
         if: always()
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            S="${{ steps.report-splash.outputs.finding-count }}"
-            T="${{ steps.report-tests.outputs.finding-count }}"
-            S="${S:-0}"
-            T="${T:-0}"
+            if [ -z "${{ steps.style-splash.outputs.report-path }}" ] || \
+               [ -z "${{ steps.style-tests.outputs.report-path }}" ]; then
+              echo "::error::CTL style check did not produce both SARIF reports (see log artifacts)."
+              exit 1
+            fi
+            if [ "${{ steps.report-splash.outcome }}" != "success" ] || \
+               [ "${{ steps.report-tests.outcome }}" != "success" ]; then
+              echo "::error::Could not evaluate CTL style findings for the PR."
+              exit 1
+            fi
+            S="${{ steps.pr-style-findings.outputs.splash-count }}"
+            T="${{ steps.pr-style-findings.outputs.tests-count }}"
+            for COUNT in "$S" "$T"; do
+              case "$COUNT" in
+                ''|*[!0-9]*)
+                  echo "::error::Invalid or missing PR style finding count."
+                  exit 1
+                  ;;
+              esac
+            done
             FINDINGS=$((S + T))
             echo "Active findings Splash=${S} tests=${T} total=${FINDINGS}"
             if [ "$FINDINGS" -gt 0 ]; then

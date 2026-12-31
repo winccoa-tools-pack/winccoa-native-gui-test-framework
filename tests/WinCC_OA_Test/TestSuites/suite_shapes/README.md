@@ -31,14 +31,12 @@ This architecture ensures **test isolation**, **deterministic behavior**, and **
 
 ### Test Lifecycle
 
-
 1. TestFramework launches test with: about.pnl + test script (-p about.pnl -s GuiTest{Shape}.ctl -n)
 2. setUp() → ModuleOnWithPanel() creates shapesTest.pnl in module "shapesTestModule"
 3. addShape() dynamically adds the test shape to the isolated panel
 4. testXxx() methods execute validation logic via shape wrapper class
 5. tearDown() is called automatically by OaTest (optional cleanup; not needed)
 6. exit() closes all panels and managers (TestFramework integration)
-
 
 ### Panel Creation Example (from GuiTestArc.ctl)
 
@@ -111,7 +109,7 @@ public int setUp()
 
 ### Directory Structure
 
-```
+```text
 suite_unit/
 ├── README.md (this file)
 ├── sub_unit/

@@ -36,13 +36,42 @@ labels are respected. `docs`, `ci`, `test`, `chore`, `style`, `build`, and
    and WinCC OA versions in mind.
 4. Follow the repository's CTRL documentation, localization, formatting, and
    test conventions. Use the `winccoa-control-script` and `winccoa-qa` skills
-   for the relevant language and quality checks.
-5. Validate the changed behavior with focused framework tests. Execute GUI
+   for language and quality checks. For formatting, use the
+   `winccoa-ctl-code-style` skill from `wincc-oa-helper-tools`; run its check
+   after formatting.
+5. Do not use `DebugN`, `DebugTN`, or other `Debug*` calls for production
+   logging. Use `OaLogger` instead: `info()` for normal status and `warning()`
+   for failures. Keep only intentional debugger breakpoints and explicit
+   no-publish sentinel calls.
+6. Validate the changed behavior with focused framework tests. Execute GUI
    tests through WCCOAui; a CTRL-only checker cannot establish UI correctness.
    A zero process exit code without an OaTest summary is not a passing result.
-6. Update the public documentation and the affected consumer skill when a
+7. Update the public documentation and the affected consumer skill when a
    supported workflow changes. Keep implementation details out of consumer
    guidance unless they are needed to use or diagnose the public API.
+8. When reporting local validation in a PR, include the exact WinCC OA version
+   and build, test runs/suites, passed/failed/aborted counts, and execution mode.
+   Do not report only the controller exit code.
+
+## Keep-Artifacts Maintenance
+
+`-dbg splash.keepArtifacts` is an opt-in run mode. It must preserve normal
+behavior when disabled and must never overwrite committed VP or capture
+references automatically.
+
+- `OaGuiTestScreenCapture.setArtifactMode()` creates and selects the run artifact
+  directory; `getArtifactRunId()` supplies the shared run ID.
+- `OaGuiTestScreenCapture.writeManifest()` writes only in keep-artifacts mode.
+- `SplashVp.setArtifactMode()` and `SplashVpPanel.getMetaRelPath()` route VP
+  writes to the same run ID under `data/splash/artifacts/<run-id>/vps/`.
+- `OaGuiTest.beforeTc()` creates the run ID once and synchronizes capture and
+  VP artifact mode for every test case.
+- Failure capture metadata and the manifest must not expose unresolved shape or
+  panel objects; record serializable IDs, paths and values only.
+
+Add OaTest coverage for normal paths, keep-artifacts paths, manifest metadata,
+run-ID reuse, shape-VP layout and panel-VP layout. UI screenshots still require
+an integration run through WCCOAui; CTRL-only tests cannot prove image capture.
 
 ## Focused Maintainer Skills
 

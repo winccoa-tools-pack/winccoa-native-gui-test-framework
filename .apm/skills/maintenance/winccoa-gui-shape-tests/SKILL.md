@@ -22,19 +22,23 @@ release workflow can derive the correct patch or minor bump.
 
 Purpose
 -------
+
 Guide for **creating and debugging OaTest-based GUI shape tests** in WinCC OA using:
+
 - Panel isolation via `ModuleOnWithPanel()`
 - Dynamic shape creation via `addShape()`
 - Shape wrapper validation via `GuiTest{ShapeName}` classes
 - Deterministic cleanup via `exit()` (TestFramework integration)
 
 **Use this skill when:**
+
 - Adding new shape unit tests
 - Debugging shape test failures
 - Understanding shape test architecture
 - Migrating existing shape tests to real GUI tests
 
 **Not this skill:**
+
 - CtrlTF runner operations → use `winccoa-ctrl-test-framework`
 - OaTest framework basics → use `winccoa-oatest`
 - CTL coding fundamentals → use `winccoa-control-script`
@@ -52,6 +56,7 @@ Architecture: Dual-Panel Pattern
 | `shapesTest.pnl` | Isolated test context with exact module/panel names | Created per test via `ModuleOnWithPanel()` | Test setUp() |
 
 **Benefits:**
+
 - ✓ Version compatibility — `about.pnl` guaranteed to exist
 - ✓ Test isolation — each test gets own panel module instance
 - ✓ Reproducibility — exact module/panel names prevent state bleeding
@@ -67,6 +72,7 @@ Architecture: Dual-Panel Pattern
 ```
 
 **Elements:**
+
 - `-p about.pnl` — TestFramework opens `about.pnl` first
 - `-s GuiTest{ShapeName}.ctl` — then runs your test script
 - `-n` — non-interactive mode
@@ -79,7 +85,7 @@ Test Lifecycle & Cleanup
 
 ### setUp() → testXxx() → tearDown() → exit()
 
-```
+```text
 1. TestFramework starts UI manager with about.pnl
 2. setUp() runs:
    - ModuleOnWithPanel() creates shapesTest.pnl
@@ -93,12 +99,14 @@ Test Lifecycle & Cleanup
 ### Why No Explicit Panel Close in tearDown()?
 
 The test uses **dirty exit** via `exit()`:
+
 - ✓ Fast — no explicit cleanup logic needed
 - ✓ Safe — TestFramework exits all managers at test end
 - ✓ Reliable — `exit()` cleans up all panel instances
 - ✗ Not suitable for long-running services (but fine for unit tests)
 
 **tearDown() remains empty** (or calls `OaTest::tearDown()`) because:
+
 1. Panel resources are tied to the module lifecycle
 2. `exit()` fires after tearDown() and closes everything
 3. Explicit `PanelOff()` in tearDown() would be redundant
@@ -353,11 +361,13 @@ Common Issues & Solutions
 **Symptom:** Test fails waiting for panel to open
 
 **Causes:**
+
 1. `shapesTest.pnl` file not found
 2. `ModuleOnWithPanel()` failed silently (check return value)
 3. WinCC OA system overloaded (increase poll time)
 
 **Best Practice — Robust Polling Loop:**
+
 ```ctl
 // Check ModuleOnWithPanel return value FIRST
 int rc = ModuleOnWithPanel("shapesTestModule", -1, -1, 600, 450, 2, 2, "", 
@@ -387,6 +397,7 @@ if (!isPanelOpen("shapesTestPanel", "shapesTestModule")) {
 ```
 
 **Key improvements:**
+
 - ✓ Validates `ModuleOnWithPanel()` return code immediately
 - ✓ Timeout protection (avoid infinite wait)
 - ✓ Error messages with context (timeout duration, return codes)
@@ -397,11 +408,13 @@ if (!isPanelOpen("shapesTestPanel", "shapesTestModule")) {
 **Symptom:** Shape creation fails; `testShape == 0`
 
 **Causes:**
+
 1. Panel not open (verify `isPanelOpen()` returned true)
 2. Shape type name incorrect (must match WinCC OA enum exactly)
 3. Invalid layer or position parameters
 
 **Best Practice — Shape Creation with Validation:**
+
 ```ctl
 // Verify panel is open BEFORE adding shape
 if (!isPanelOpen("shapesTestPanel", "shapesTestModule")) {
@@ -424,6 +437,7 @@ DebugN("Shape created: " + testShape.name() + " on panel: " + testShape.panel().
 ```
 
 **Shape type validation checklist:**
+
 - ✓ Use exact WinCC OA shape enum names: `"ARC"`, `"PUSH_BUTTON"`, `"CHECKBOX"`, etc.
 - ✓ NOT camelCase or abbreviated versions
 - ✓ Check WinCC OA documentation for correct spelling
@@ -434,11 +448,13 @@ DebugN("Shape created: " + testShape.name() + " on panel: " + testShape.panel().
 **Symptom:** Assertions fail on attribute comparison
 
 **Causes:**
+
 1. Wrapper property name mismatch (e.g., `getX()` vs `getXPos()`)
 2. Attribute value type mismatch (int vs float)
 3. Shape not positioned before reading
 
 **Solutions:**
+
 ```ctl
 // Always position/size BEFORE reading via wrapper
 testShape.position(10, 20);

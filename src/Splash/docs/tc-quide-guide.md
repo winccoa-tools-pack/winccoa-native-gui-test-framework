@@ -1,5 +1,13 @@
 # Test guide panel
 
+**ALL USER INPUT MAY BE RECORDED. DO NOT ENTER PASSWORDS, PERSONAL DATA, OR SECRETS.**
+
+The guided recorder asks for explicit consent before starting input capture.
+Choosing **No** or closing the first prompt cancels without creating a macro
+file. **Agree** covers only this UI-manager session; **Agree forever** stores
+consent for the current WinCC OA user. See [Recording safety](usage.md#recording-safety)
+for reviewing or revoking a stored choice.
+
 `panels/vision/tc_quide.pnl` provides instructions alongside an interactive
 GUI test step. It is part of the Splash framework; a worker project must have
 the Splash subproject available so WinCC OA can resolve the panel at

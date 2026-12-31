@@ -3,12 +3,17 @@
   SPDX-License-Identifier: MIT
 */
 
-#uses "classes/splash/shapes/GuiTestShape"
+#uses "classes/splash/shapes/GuiTestRadioBoxBase"
 
 //-----------------------------------------------------------------------------
-/** Radio Box shape
+/**
+  @brief Radio Box shape - customization point for projects.
+  @details Add or override members of GuiTestRadioBoxBase here.
+  A project can shadow this file with its own copy to
+  change the compared attributes.
+  @AIgeneratedHelpContent
 */
-class GuiTestRadioBox : GuiTestShape
+class GuiTestRadioBox : GuiTestRadioBoxBase
 {
 //-----------------------------------------------------------------------------
 //@public members
@@ -17,41 +22,18 @@ class GuiTestRadioBox : GuiTestShape
   /**
     @brief Creates a wrapper for one panel shape instance.
     @param testShape Shape object to inspect and validate.
+    @AIgeneratedHelpContent
   */
-  public GuiTestRadioBox(const shape/*<"???">*/ &testShape)
+  public GuiTestRadioBox(const shape &testShape) :
+    GuiTestRadioBoxBase(testShape)
   {
-    this.testShape = testShape;
   }
 
-  //---------------------------------------------------------------------------
-  /** Returns current values of usefull attributes.
-    @return Mapping with current shape attributes.
-    @note key must be string and values string|number|bools
-  */
-  public mapping getCurrentAttributes()
-  {
+//-----------------------------------------------------------------------------
+//@protected members
+//-----------------------------------------------------------------------------
 
-    anytype visible, enabled, updatesEnabled;
-    anytype x, y, w, h, number;
-
-    getValue(this.testShape,
-             "visible", visible,
-             "enabled", enabled,
-             "position", x, y,
-             "size", w, h,
-             "number", number,
-             "updatesEnabled", updatesEnabled);
-
-    return makeMapping(
-             "visible", visible,
-             "enabled", enabled,
-             "position.x", x,
-             "position.y", y,
-             "size.w", w,
-             "size.h", h,
-             "number", number,
-             "updatesEnabled", updatesEnabled
-           );
-  }
-
+//-----------------------------------------------------------------------------
+//@private members
+//-----------------------------------------------------------------------------
 };

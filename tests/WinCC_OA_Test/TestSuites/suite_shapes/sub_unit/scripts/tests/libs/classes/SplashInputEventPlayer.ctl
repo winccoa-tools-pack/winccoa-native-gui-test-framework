@@ -10,6 +10,34 @@
 #uses "panel"
 
 /**
+  @brief Records click dispatches while inheriting real target readiness checks.
+  @AIgeneratedHelpContent
+*/
+class SplashInputEventPlayerSpy : SplashInputEventPlayer
+{
+  //@public members
+  public int clickCount;
+  public int lastX;
+  public int lastY;
+  public int lastButtons;
+  public shape lastShape;
+
+  //@protected members
+  //@private members
+
+  //@public functions
+  public void mouseClickOnShape(shape target, int x, int y, int buttons,
+                                int modifiers = 0)
+  {
+    clickCount++;
+    lastShape = target;
+    lastX = x;
+    lastY = y;
+    lastButtons = buttons;
+  }
+};
+
+/**
   @brief Live UI regression tests for the Splash input helpers.
   @AIgeneratedHelpContent
 */
@@ -33,6 +61,64 @@ class TstSplashInputEventPlayer : OaTest
                       "TEXT_FIELD", "inputEditor");
     setValue(editor, "position", 20, 20, "size", 240, 35,
              "visible", true, "enabled", true);
+    button = addShape("splashInputHelpers", "inputHelpers", 1,
+                      "PUSH_BUTTON", "inputButton");
+    setValue(button, "position", 300, 20, "size", 120, 40,
+             "visible", true, "enabled", true);
+    return 0;
+  }
+
+  /**
+    @test Semantic clicks use center coordinates and explicit button masks.
+    @AIgeneratedHelpContent
+  */
+  public int testSemanticShapeClicks()
+  {
+    SplashInputEventPlayerSpy spy;
+
+    spy.clickOnShape(address);
+    this.assertEqual(spy.clickCount, 1, "One shape click is dispatched");
+    this.assertEqual(spy.lastShape.name(), "inputEditor", "Address is resolved");
+    this.assertEqual(spy.lastX, 120, "Shape click uses horizontal center");
+    this.assertEqual(spy.lastY, 17, "Shape click uses vertical center");
+    this.assertEqual(spy.lastButtons, MOUSE_LEFT, "Shape click is left button");
+
+    spy.clickOnButton(buttonAddress);
+    this.assertEqual(spy.clickCount, 2, "Button click is one press/release pair");
+    this.assertEqual(spy.lastShape.name(), "inputButton", "Button is resolved");
+    this.assertEqual(spy.lastX, 60, "Button click uses horizontal center");
+    this.assertEqual(spy.lastY, 20, "Button click uses vertical center");
+    this.assertEqual(spy.lastButtons, MOUSE_LEFT, "Button click is left button");
+
+    spy.rightClickOnShape(address);
+    this.assertEqual(spy.clickCount, 3, "Right-click is one press/release pair");
+    this.assertEqual(spy.lastButtons, MOUSE_RIGHT, "Right-click uses right button");
+    this.assertEqual(spy.lastX, 120, "Right-click uses horizontal center");
+    this.assertEqual(spy.lastY, 17, "Right-click uses vertical center");
+
+    spy.doubleClickOnShape(address);
+    this.assertEqual(spy.clickCount, 5, "Double-click is two press/release pairs");
+    this.assertEqual(spy.lastButtons, MOUSE_LEFT, "Double-click uses left button");
+    this.assertEqual(spy.lastX, 120, "Double-click uses horizontal center");
+    this.assertEqual(spy.lastY, 17, "Double-click uses vertical center");
+
+    return 0;
+  }
+
+  /**
+    @test Semantic helpers preserve actionable readiness failures.
+    @AIgeneratedHelpContent
+  */
+  public int testSemanticClicksRejectMissingShape()
+  {
+    SplashInputEventPlayerSpy spy;
+    bool rejected = false;
+
+    try { spy.clickOnShape("splashInputHelpers.inputHelpers:missing", 0); }
+    catch { rejected = true; }
+
+    this.assertTrue(rejected, "Missing target is rejected by readiness lookup");
+    this.assertEqual(spy.clickCount, 0, "No click is sent on a missing target");
     return 0;
   }
 
@@ -242,7 +328,9 @@ class TstSplashInputEventPlayer : OaTest
 //@private members
   private SplashInputEventPlayer player;
   private shape editor;
+  private shape button;
   private string address = "splashInputHelpers.inputHelpers:inputEditor";
+  private string buttonAddress = "splashInputHelpers.inputHelpers:inputButton";
 };
 
 void main(...)

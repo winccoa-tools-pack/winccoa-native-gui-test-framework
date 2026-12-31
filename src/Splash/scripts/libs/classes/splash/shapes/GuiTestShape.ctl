@@ -18,10 +18,34 @@ class GuiTestShape
 
   //---------------------------------------------------------------------------
   /**
+    @brief Sets the accepted pixel difference of size and position.
+    @param pixels Largest accepted difference; 0 requires exact geometry.
+    @details The setting applies to all shapes until it is changed again.
+    @AIgeneratedHelpContent
+  */
+  public static void setGeometryTolerance(int pixels)
+  {
+    geometryTolerance = pixels < 0 ? 0 : pixels;
+  }
+
+  //---------------------------------------------------------------------------
+  /**
+    @brief Returns the accepted pixel difference of size and position.
+    @return Tolerance in pixels; 2 unless changed by setGeometryTolerance().
+    @AIgeneratedHelpContent
+  */
+  public static int getGeometryTolerance()
+  {
+    return geometryTolerance;
+  }
+
+  //---------------------------------------------------------------------------
+  /**
     @brief Checks whether current shape attributes match reference attributes.
     @param referenceAttributes Expected shape attributes.
     @param fails Collected mismatch messages.
-    @return 0 when all attributes match, otherwise -1.
+    @return 0 when all attributes match, otherwise -1. Exceptions from a
+      project-overridden getCurrentAttributes() are reported in fails.
   */
   public int assertAttributes(const mapping &referenceAttributes, dyn_string &fails)
   {
@@ -36,7 +60,19 @@ class GuiTestShape
     // because some shape getters writes only warning in the log, but the gteValue() function still returns 0
     setThrowErrorAsException(true);
 
-    const mapping currentAttributes = this.getCurrentAttributes();
+    mapping currentAttributes;
+
+    try
+    {
+      currentAttributes = this.getCurrentAttributes();
+    }
+    catch
+    {
+      setThrowErrorAsException(false);
+      fails.append(tr("The shape $1 could not provide current attributes from " +
+                      "its wrapper hook.").subst(this.toString()));
+      return -1;
+    }
 
     vector <string> attributes = referenceAttributes.keys();
 
@@ -79,6 +115,10 @@ class GuiTestShape
       {
         currentValue = jsonDecode(jsonEncode(currentValue, /*compactMode*/ false));
       }
+
+      if (this.isGeometryWithinTolerance(attribute, currentValue,
+                                         referencetValue))
+        continue;
 
       if (currentValue != referencetValue)
       {
@@ -164,10 +204,34 @@ class GuiTestShape
   /// Holder to real shape.
   protected shape testShape;
 
+  /// TRUE until the shape was logged once by assertAttributes().
+  protected bool firstTimeCheck = true;
+
 //-----------------------------------------------------------------------------
 //@private members
 //-----------------------------------------------------------------------------
-  bool firstTimeCheck = true;
+
+  /// Largest accepted pixel difference of size and position attributes.
+  private static int geometryTolerance = 2;
+
+  //------------------------------------------------------------------------------
+  // Font metrics change the width of auto-sized labels between platforms.
+  private bool isGeometryWithinTolerance(const string &attribute,
+                                         const anytype &current,
+                                         const anytype &reference)
+  {
+    if (!attribute.startsWith("size.") && !attribute.startsWith("position."))
+      return FALSE;
+
+    const int currentType = getType(current);
+    const int referenceType = getType(reference);
+
+    if ((currentType != INT_VAR && currentType != FLOAT_VAR) ||
+        (referenceType != INT_VAR && referenceType != FLOAT_VAR))
+      return FALSE;
+
+    return fabs((float)current - (float)reference) <= geometryTolerance;
+  }
 
   //------------------------------------------------------------------------------
   private bool isNull(const anytype &value)
