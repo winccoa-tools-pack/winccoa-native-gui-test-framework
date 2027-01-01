@@ -1,5 +1,5 @@
 /**
-  @copyright Copyright 2026 winccoa-tools-pack
+  @copyright Copyright 2026-2027 winccoa-tools-pack
   SPDX-License-Identifier: MIT
 */
 
