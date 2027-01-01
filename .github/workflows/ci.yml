@@ -25,6 +25,71 @@ env:
   QT_DEBUG_PLUGINS: '1'
 
 jobs:
+  oalint-headless:
+    name: OALint headless WinCC OA Docker smoke
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/winccoa-tools-pack/winccoa-images:3.21.6-debian12-amd64-all
+      options: --user root
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GHCR_PAT != '' && secrets.GHCR_PAT || secrets.GITHUB_TOKEN }}
+
+    env:
+      DISPLAY: ''
+      QT_QPA_PLATFORM: ''
+      QT_DEBUG_PLUGINS: ''
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 26
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+
+      - name: Run OALint headless smoke
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          npx --yes @winccoa-tools-pack/oalint@0.1.1 doctor
+          npx --yes @winccoa-tools-pack/oalint@0.1.1 list
+
+          mkdir -p .artifacts/oalint
+
+          set +e
+          npx --yes @winccoa-tools-pack/oalint@0.1.1 run \
+            --check winccoa.directories \
+            --project "${GITHUB_WORKSPACE}/${PROJECT_PATH}" \
+            --format json \
+            --out "${GITHUB_WORKSPACE}/.artifacts/oalint/directories.json"
+          OALINT_EXIT=$?
+          set -e
+
+          node -e '
+            const fs = require("node:fs");
+            const file = process.argv[1];
+            const report = JSON.parse(fs.readFileSync(file, "utf8"));
+            console.log(`OALint status: ${report.status}`);
+            console.log(`OALint findings: ${report.findings.length}`);
+            console.log(`Directories scanned: ${report.metrics.find(m => m.id === "directories-scanned")?.value ?? 0}`);
+          ' "${GITHUB_WORKSPACE}/.artifacts/oalint/directories.json"
+
+          if [ "${OALINT_EXIT}" -ge 2 ]; then
+            echo "::error::OALint smoke check returned execution exit ${OALINT_EXIT}"
+            exit "${OALINT_EXIT}"
+          fi
+
+      - name: Upload OALint report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: oalint-headless
+          if-no-files-found: error
+          path: .artifacts/oalint/
+
   test-splash:
     name: WinCC OA TestFramework - Splash Tests
     runs-on: ubuntu-latest
